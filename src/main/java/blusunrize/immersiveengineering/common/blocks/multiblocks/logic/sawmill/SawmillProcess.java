@@ -43,7 +43,7 @@ public class SawmillProcess
 				this.recipeDependentData = new RecipeDependentData(
 						recipe,
 						recipe.getTotalProcessTime(),
-						recipe.getTotalProcessEnergy()/recipe.getTotalProcessTime()
+						Math.max(1, recipe.getTotalProcessEnergy()/recipe.getTotalProcessTime())
 				);
 			else
 				this.recipeDependentData = new RecipeDependentData(null, 80, 40);
