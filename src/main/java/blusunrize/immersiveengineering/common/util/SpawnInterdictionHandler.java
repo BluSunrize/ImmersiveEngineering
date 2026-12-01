@@ -10,20 +10,18 @@
 package blusunrize.immersiveengineering.common.util;
 
 import blusunrize.immersiveengineering.ImmersiveEngineering;
-import blusunrize.immersiveengineering.api.utils.Raytracer;
 import blusunrize.immersiveengineering.api.utils.SafeChunkUtils;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISpawnInterdiction;
 import blusunrize.immersiveengineering.common.config.IEServerConfig;
 import blusunrize.immersiveengineering.common.register.IEBlocks;
 import blusunrize.immersiveengineering.common.register.IEPotions;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -52,6 +50,9 @@ public class SpawnInterdictionHandler
 	@SubscribeEvent
 	public static void onEnderpearlTeleport(EntityTeleportEvent.EnderPearl event)
 	{
+		// Pearls can take their owner to another dimension, where a line between the two positions means nothing
+		if(event.getPearlEntity().level()!=event.getPlayer().level())
+			return;
 		if(checkForLeadedBlocks(event, event.getPlayer()))
 			event.setCanceled(true);
 	}
@@ -65,12 +66,13 @@ public class SpawnInterdictionHandler
 
 	private static boolean checkForLeadedBlocks(EntityTeleportEvent event, LivingEntity living)
 	{
-		Level level = living.level();
-		Set<BlockPos> blocksBetween = Raytracer.rayTrace(living.getEyePosition(), event.getTarget(), level);
-		return blocksBetween.stream().anyMatch(blockPos -> {
-			BlockState blockState = level.getBlockState(blockPos);
-			return blockState.is(IEBlocks.StoneDecoration.CONCRETE_LEADED.get());
-		});
+		// Only loaded chunks are checked: reading every block state along a long-distance teleport would load or even
+		// generate all chunks in between (#6428)
+		return BlockGetter.traverseBlocks(
+				living.getEyePosition(), event.getTarget(), living.level(),
+				(level, pos) -> SafeChunkUtils.getBlockState(level, pos).is(IEBlocks.StoneDecoration.CONCRETE_LEADED.get())?Boolean.TRUE: null,
+				level -> Boolean.FALSE
+		);
 	}
 
 	@SubscribeEvent
