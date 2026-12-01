@@ -66,11 +66,15 @@ public class ConcreteFluid extends IEFluid
 		int quantaRemaining = 16-level;
 		boolean mayDry = timer >= 31;//Math.min(14, quantaRemaining);
 
-		// Source can not dry while there is still fluid around it, to prevent it from cutting off flow
+		// Source can not dry while there is still flowing fluid around it, to prevent it from cutting off flow.
+		// Neighbouring sources don't count: two of them next to each other would otherwise wait forever.
 		if(this.isSource(state))
 			for(Direction neighborSide : Direction.Plane.HORIZONTAL)
-				if(world.getBlockState(pos.relative(neighborSide)).getFluidState().getType().isSame(this))
+			{
+				FluidState neighborFluid = world.getBlockState(pos.relative(neighborSide)).getFluidState();
+				if(neighborFluid.getType().isSame(this)&&!neighborFluid.isSource())
 					mayDry = false;
+			}
 
 		if(mayDry)
 		{
