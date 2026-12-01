@@ -181,7 +181,9 @@ public abstract class MultiblockProcess<R extends MultiblockRecipe, CTX extends 
 		if(recipe!=null)
 		{
 			int maxTicks = recipe.getTotalProcessTime();
-			int energyPerTick = recipe.getTotalProcessEnergy()/maxTicks;
+			// At least 1 RF/t: with a total below the tick count this would round down to 0, letting the recipe run
+			// for free and dividing by zero when computing extra process ticks
+			int energyPerTick = Math.max(1, recipe.getTotalProcessEnergy()/maxTicks);
 			this.levelData = new LevelDependentData<>(recipe, maxTicks, energyPerTick);
 		}
 		else
