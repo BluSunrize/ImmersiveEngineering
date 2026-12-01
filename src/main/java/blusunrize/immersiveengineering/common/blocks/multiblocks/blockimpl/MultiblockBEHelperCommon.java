@@ -42,6 +42,7 @@ import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 
 public abstract class MultiblockBEHelperCommon<State extends IMultiblockState> implements IMultiblockBEHelper<State>
@@ -202,13 +203,29 @@ public abstract class MultiblockBEHelperCommon<State extends IMultiblockState> i
 		return Blocks.AIR.defaultBlockState();
 	}
 
+	/**
+	 * Pick results of original blocks by state. Computing one builds a whole TemplateWorld, including a new
+	 * RecipeManager, which is far too expensive for tooltip mods like Jade that ask for it every tick (#6454).
+	 */
+	private static final Map<BlockState, ItemStack> PICK_BLOCK_CACHE = new ConcurrentHashMap<>();
+
 	@Override
 	public ItemStack getPickBlock()
 	{
 		final Level level = be.getLevel();
 		if(level==null)
 			return ItemStack.EMPTY;
-		return Utils.getPickBlock(getOriginalBlock(level));
+		final BlockState original = getOriginalBlock(level);
+		ItemStack picked = PICK_BLOCK_CACHE.get(original);
+		if(picked==null)
+		{
+			picked = Utils.getPickBlock(original);
+			// An empty result can just mean there is no client player yet, so it is not cached
+			if(picked.isEmpty())
+				return picked;
+			PICK_BLOCK_CACHE.put(original, picked);
+		}
+		return picked.copy();
 	}
 
 	@Nullable
