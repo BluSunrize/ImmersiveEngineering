@@ -22,17 +22,34 @@ group= "blusunrize"
 archivesBaseName = "ImmersiveEngineering"
 
 apply plugin: 'java'
-sourceCompatibility = 1.7
-targetCompatibility = 1.7
+sourceCompatibility = 1.8
+targetCompatibility = 1.8
+[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 
 minecraft {
-    version = "1.7.10-10.13.4.1566-1.7.10"
+    version = "1.7.10-10.13.4.1614-1.7.10"
 	replace '${version}', project.version
     runDir = "eclipse"
 }
 
+repositories {
+    maven { url 'https://nexus.gtnewhorizons.com/repository/public/' }
+}
+
 dependencies {
-	compile fileTree(dir: 'externalLibs', include: '*.jar')
+    // APIs for optional integrations are required for compilation, not bundled in the mod.
+    compileOnly('com.github.GTNewHorizons:NotEnoughItems:2.9.12-GTNH:dev') { transitive = false }
+    // The GTNH CodeChickenCore dev artifact includes codechicken.lib.
+    compileOnly('com.github.GTNewHorizons:CodeChickenCore:1.4.22:dev') { transitive = false }
+    compileOnly('net.industrial-craft:industrialcraft-2:2.2.828-experimental:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:GT5-Unofficial:5.09.55.54:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:ForestryMC:4.12.1:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:Botania:1.14.1-GTNH:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:OpenComputers:1.13.1-GTNH:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:waila:1.20.1:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:CraftTweaker:3.5.0:dev') { transitive = false }
+    compileOnly('thaumcraft:Thaumcraft:1.7.10-4.2.3.5:dev') { transitive = false }
+    compileOnly fileTree(dir: 'externalLibs', include: '*.jar')
 }
 
 jar {
