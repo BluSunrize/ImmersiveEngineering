@@ -16,4 +16,14 @@ jobs:
           distribution: temurin
           java-version: '8'
       - name: Build without publishing
-        run: ./gradlew --no-daemon setupCIWorkspace build --stacktrace
+        run: |
+          set +e
+          ./gradlew --no-daemon setupCIWorkspace build --stacktrace > build-check.log 2>&1
+          status=$?
+          tail -n 250 build-check.log
+          if [ "$status" -ne 0 ]; then
+            grep -Ei 'could not|failed|exception|error|timed out|https?://' build-check.log | head -n 20 | while IFS= read -r line; do
+              echo "::error::${line:0:500}"
+            done
+          fi
+          exit "$status"
