@@ -625,7 +625,8 @@ public class TileEntityCrusher extends TileEntityMultiblockPart implements IEner
 		if(formed && master!=null && pos==20 && from==ForgeDirection.UP)
 		{
 			int rec = master.energyStorage.receiveEnergy(maxReceive, simulate);
-			master.markDirty();
+			if(rec>0)
+				master.markDirty();
 			return rec;
 		}
 		return 0;

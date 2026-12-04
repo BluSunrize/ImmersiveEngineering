@@ -526,7 +526,8 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 		if(formed && pos==7 && from==ForgeDirection.UP && master!=null)
 		{
 			int rec = master.energyStorage.receiveEnergy(maxReceive, simulate);
-			master.markDirty();
+			if(rec>0)
+				master.markDirty();
 			if(rec>0)
 				worldObj.markBlockForUpdate(master.xCoord, master.yCoord, master.zCoord);
 			return rec;

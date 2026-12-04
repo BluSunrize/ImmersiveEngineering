@@ -35,12 +35,15 @@ public class ThermoelectricHandler
 
 	public static int getTemperature(Block block, int meta)
 	{
-		for(int oreID : OreDictionary.getOreIDs(new ItemStack(block, 1, meta)))
-			if(temperatureMap.containsKey(OreDictionary.getOreName(oreID)))
-				return temperatureMap.get(OreDictionary.getOreName(oreID));
-		if(temperatureMap.containsKey(ApiUtils.nameFromStack(new ItemStack(block, 1, meta))+"::"+meta))
-			return temperatureMap.get(ApiUtils.nameFromStack(new ItemStack(block, 1, meta))+"::"+meta);
-		return -1;
+		ItemStack stack = new ItemStack(block, 1, meta);
+		for(int oreID : OreDictionary.getOreIDs(stack))
+		{
+			Integer temperature = temperatureMap.get(OreDictionary.getOreName(oreID));
+			if(temperature!=null)
+				return temperature;
+		}
+		Integer temperature = temperatureMap.get(ApiUtils.nameFromStack(stack)+"::"+meta);
+		return temperature!=null?temperature:-1;
 	}
 	public static Map<String, Integer> getThermalValuesSorted(boolean inverse)
 	{

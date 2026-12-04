@@ -645,7 +645,8 @@ public class TileEntityArcFurnace extends TileEntityMultiblockPart implements IE
 			return new int[0];
 		if((pos==86||pos==88) && side==1)//Input hatches on top
 		{
-			final TileEntityArcFurnace master = master();
+			TileEntityArcFurnace foundMaster = master();
+			final TileEntityArcFurnace master = foundMaster != null ? foundMaster : this;
 			ArrayList<Integer> slotsMain = new ArrayList<>(12);
 			boolean allOccupied = true;
 			for(int i=0; i<=11; i++)
@@ -734,7 +735,8 @@ public class TileEntityArcFurnace extends TileEntityMultiblockPart implements IE
 		if(formed && master!=null && pos>=46&&pos<=48 && ForgeDirection.OPPOSITES[from.ordinal()]==facing)
 		{
 			int rec = master.energyStorage.receiveEnergy(maxReceive, simulate);
-			master.markDirty();
+			if(rec>0)
+				master.markDirty();
 			if(rec>0)
 				worldObj.markBlockForUpdate(master.xCoord, master.yCoord, master.zCoord);
 			return rec;

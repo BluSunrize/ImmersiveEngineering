@@ -1,0 +1,64 @@
+name: Build and publish release
+
+on:
+  push:
+    branches:
+      - '1.7.10'
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/1.7.10' || github.ref == 'refs/heads/master'
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out the exact commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Build the reobfuscated mod
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon setupCIWorkspace build
+
+      - name: Select release JAR
+        id: jar
+        shell: bash
+        run: |
+          mapfile -t jars < <(find build/libs -maxdepth 1 -type f -name 'ImmersiveEngineering*.jar' \
+            ! -name '*-deobf.jar' ! -name '*-api.jar' ! -name '*-core.jar' \
+            ! -name '*-sources.jar' ! -name '*-javadoc.jar' | sort)
+          if [ "${#jars[@]}" -ne 1 ]; then
+            printf 'Expected exactly one release JAR, found %s\n' "${#jars[@]}" >&2
+            printf '%s\n' "${jars[@]}" >&2
+            exit 1
+          fi
+          echo "path=${jars[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JAR_PATH: ${{ steps.jar.outputs.path }}
+          BRANCH: ${{ github.ref_name }}
+          COMMIT: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        shell: bash
+        run: |
+          if [ "$BRANCH" = master ]; then mc_version=1.12.2; else mc_version=1.7.10; fi
+          tag="mc${mc_version}-build-${RUN_ID}-${RUN_ATTEMPT}"
+          gh release create "$tag" "$JAR_PATH" --target "$COMMIT" \
+            --title "Minecraft ${mc_version} — build ${RUN_ID}.${RUN_ATTEMPT}" \
+            --notes "Automatic build of commit ${COMMIT} from branch ${BRANCH}." \
+            --latest=false

@@ -669,7 +669,8 @@ public class TileEntityAssembler extends TileEntityMultiblockPart implements ISi
 		if(formed && pos==22 && from==ForgeDirection.UP && master!=null)
 		{
 			int rec = master.energyStorage.receiveEnergy(maxReceive, simulate);
-			master.markDirty();
+			if(rec>0)
+				master.markDirty();
 			if(rec>0)
 				worldObj.markBlockForUpdate(master.xCoord, master.yCoord, master.zCoord);
 			return rec;

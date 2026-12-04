@@ -390,7 +390,8 @@ public class TileEntityExcavator extends TileEntityMultiblockPart implements IEn
 		if(formed && master!=null && (pos==11||pos==14||pos==17) && from!=ForgeDirection.UP&&from!=ForgeDirection.DOWN)
 		{
 			int rec = master.energyStorage.receiveEnergy(maxReceive, simulate);
-			master.markDirty();
+			if(rec>0)
+				master.markDirty();
 			return rec;
 		}
 		return 0;
