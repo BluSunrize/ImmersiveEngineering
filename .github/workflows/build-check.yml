@@ -9,6 +9,10 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        distribution: [client, server]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -25,19 +29,38 @@ jobs:
         working-directory: .ci-eventhelper
         run: ./gradlew --no-daemon setupCIWorkspace devJar
       - name: Build without publishing
+        env:
+          DISTRIBUTION: ${{ matrix.distribution }}
         run: |
           set +e
-          ./gradlew --no-daemon setupCIWorkspace build -Pdistribution=client --stacktrace > build-check.log 2>&1
+          ./gradlew --no-daemon setupCIWorkspace build -Pdistribution="$DISTRIBUTION" --stacktrace > build-check.log 2>&1
           status=$?
           tail -n 250 build-check.log
           if [ "$status" -ne 0 ]; then
             python3 -c 'import pathlib; s=pathlib.Path("build-check.log").read_text(errors="replace"); lines=s.splitlines(); errors=[(i, line) for i,line in enumerate(lines) if ": error:" in line or "Could not find " in line or "Could not resolve " in line or "Execution failed" in line]; text="\n".join("\n".join(lines[i:i+5]) for i,_ in errors[:40]); print("::error::"+text.replace("%","%25").replace("\r","%0D").replace("\n","%0A"))' 
           fi
           exit "$status"
+      - name: Verify distribution metadata
+        env:
+          DISTRIBUTION: ${{ matrix.distribution }}
+        run: |
+          python3 - <<'PYTHON'
+          import os, zipfile
+          kind = os.environ['DISTRIBUTION']
+          path = 'build/libs/ImmersiveEngineering-v0.7.8-' + kind + '.jar'
+          with zipfile.ZipFile(path) as jar:
+              mod = jar.read('blusunrize/immersiveengineering/ImmersiveEngineering.class')
+              protection = jar.read('com/gamerforea/immersiveengineering/Protection.class')
+              assert b'@IE_EVENTHELPER_DEP@' not in mod
+              assert b'@IE_SERVER_BUILD@' not in protection
+              assert (b'required-after:EventHelper' in mod) == (kind == 'server')
+              assert (b'true' in protection) == (kind == 'server')
+              assert not any(name.startswith('com/gamerforea/eventhelper/') for name in jar.namelist())
+          PYTHON
       - name: Save the test build
         uses: actions/upload-artifact@v4
         with:
-          name: immersive-engineering-1.7.10-test
-          path: build/libs/ImmersiveEngineering-v0.7.8-client.jar
+          name: immersive-engineering-1.7.10-${{ matrix.distribution }}-test
+          path: build/libs/ImmersiveEngineering-v0.7.8-${{ matrix.distribution }}.jar
           if-no-files-found: error
           retention-days: 14
