@@ -51,6 +51,9 @@ dependencies {
     compileOnly('com.github.GTNewHorizons:waila:1.20.1:dev') { transitive = false }
     compileOnly('com.github.GTNewHorizons:CraftTweaker:3.5.0:dev') { transitive = false }
     compileOnly('thaumcraft:Thaumcraft:1.7.10-4.2.3.5:dev') { transitive = false }
+    compileOnly('dan200.computercraft:ComputerCraft:1.75') { transitive = false }
+    compileOnly('com.pahimar.ee3:EquivalentExchange3:1.7.10-0.3.0.0:dev') { transitive = false }
+    compileOnly('k4unl:HydCraft:1.7.10-2.1.253:deobf') { transitive = false }
     compileOnly fileTree(dir: 'externalLibs', include: '*.jar')
 }
 
