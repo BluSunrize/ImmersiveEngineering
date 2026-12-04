@@ -80,7 +80,7 @@ jobs:
         run: |
           if [ "$BRANCH" = master ]; then mc_version=1.12.2; else mc_version=1.7.10; fi
           tag="mc${mc_version}-build-${RUN_ID}-${RUN_ATTEMPT}"
+          title=$(python3 .github/scripts/release_notes.py)
           gh release create "$tag" release-jars/*.jar --target "$COMMIT" \
-            --title "Minecraft ${mc_version} — build ${RUN_ID}.${RUN_ATTEMPT}" \
-            --notes "Automatic build of commit ${COMMIT} from branch ${BRANCH}. The 1.7.10 server build requires EventHelper; the client build does not." \
+            --title "$title" --notes-file release-jars/RELEASE_NOTES.md \
             --latest=false

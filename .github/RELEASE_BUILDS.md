@@ -15,7 +15,7 @@ succeed. Each release uses a unique tag containing the Minecraft version, run
 ID and attempt, and is not marked as the repository's "latest" release.
 
 Push workflows must exist in the branch being pushed. Merge this change into
-`1.7.10` and separately copy the workflow into `master` to enable both branches.
+`1.7.10` and separately copy the workflow and `.github/scripts/release_notes.py` into `master` to enable both branches.
 Enable GitHub Actions and allow workflows to write repository contents. The
 workflow can also be started manually on either supported branch. The `master`
 build retains its original single-JAR 1.12.2 setup.
