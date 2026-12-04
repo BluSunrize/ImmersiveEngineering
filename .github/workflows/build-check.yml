@@ -25,3 +25,10 @@ jobs:
             python3 -c 'import pathlib; s=pathlib.Path("build-check.log").read_text(errors="replace"); lines=s.splitlines(); errors=[(i, line) for i,line in enumerate(lines) if ": error:" in line or "Could not find " in line or "Could not resolve " in line or "Execution failed" in line]; text="\n".join("\n".join(lines[i:i+5]) for i,_ in errors[:40]); print("::error::"+text.replace("%","%25").replace("\r","%0D").replace("\n","%0A"))' 
           fi
           exit "$status"
+      - name: Save the test build
+        uses: actions/upload-artifact@v4
+        with:
+          name: immersive-engineering-1.7.10-test
+          path: build/libs/ImmersiveEngineering-0.7.7.jar
+          if-no-files-found: error
+          retention-days: 14
