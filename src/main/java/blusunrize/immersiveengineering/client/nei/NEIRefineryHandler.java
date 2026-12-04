@@ -110,7 +110,7 @@ public class NEIRefineryHandler extends TemplateRecipeHandler
 	}
 
 	@Override
-	public boolean keyTyped(GuiRecipe gui, char keyChar, int keyCode, int recipe)
+	public boolean keyTyped(GuiRecipe<?> gui, char keyChar, int keyCode, int recipe)
 	{
 		CachedRefineryRecipe r = (CachedRefineryRecipe) this.arecipes.get(recipe%arecipes.size());
 		if(r!=null)
@@ -141,7 +141,7 @@ public class NEIRefineryHandler extends TemplateRecipeHandler
 		return super.keyTyped(gui, keyChar, keyCode, recipe); 		
 	}
 	@Override
-	public boolean mouseClicked(GuiRecipe gui, int button, int recipe)
+	public boolean mouseClicked(GuiRecipe<?> gui, int button, int recipe)
 	{
 		CachedRefineryRecipe r = (CachedRefineryRecipe) this.arecipes.get(recipe%arecipes.size());
 		if(r!=null)
@@ -173,7 +173,7 @@ public class NEIRefineryHandler extends TemplateRecipeHandler
 	}
 
 	@Override
-	public List<String> handleTooltip(GuiRecipe gui, List<String> list, int recipe)
+	public List<String> handleTooltip(GuiRecipe<?> gui, List<String> list, int recipe)
 	{
 		CachedRefineryRecipe r = (CachedRefineryRecipe) this.arecipes.get(recipe%arecipes.size());
 		if(r!=null)

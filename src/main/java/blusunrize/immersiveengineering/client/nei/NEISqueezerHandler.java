@@ -130,7 +130,7 @@ public class NEISqueezerHandler extends TemplateRecipeHandler
 	}
 
 	@Override
-	public boolean keyTyped(GuiRecipe gui, char keyChar, int keyCode, int recipe)
+	public boolean keyTyped(GuiRecipe<?> gui, char keyChar, int keyCode, int recipe)
 	{
 		CachedSqueezerRecipe r = (CachedSqueezerRecipe) this.arecipes.get(recipe%arecipes.size());
 		if(r!=null && r.fluid!=null)
@@ -155,7 +155,7 @@ public class NEISqueezerHandler extends TemplateRecipeHandler
 		return super.keyTyped(gui, keyChar, keyCode, recipe); 		
 	}
 	@Override
-	public boolean mouseClicked(GuiRecipe gui, int button, int recipe)
+	public boolean mouseClicked(GuiRecipe<?> gui, int button, int recipe)
 	{
 		CachedSqueezerRecipe r = (CachedSqueezerRecipe) this.arecipes.get(recipe%arecipes.size());
 		if(r!=null && r.fluid!=null)
@@ -181,7 +181,7 @@ public class NEISqueezerHandler extends TemplateRecipeHandler
 	}
 
 	@Override
-	public List<String> handleTooltip(GuiRecipe gui, List<String> list, int recipe)
+	public List<String> handleTooltip(GuiRecipe<?> gui, List<String> list, int recipe)
 	{
 		CachedSqueezerRecipe r = (CachedSqueezerRecipe) this.arecipes.get(recipe%arecipes.size());
 		if(r!=null)
