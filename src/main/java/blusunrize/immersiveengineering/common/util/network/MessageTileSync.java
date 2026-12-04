@@ -1,15 +1,13 @@
 package blusunrize.immersiveengineering.common.util.network;
 
-import io.netty.buffer.ByteBuf;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.world.World;
-import net.minecraftforge.common.DimensionManager;
 import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
+import com.gamerforea.immersiveengineering.NetworkMessageHandler;
 import cpw.mods.fml.common.network.ByteBufUtils;
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.nbt.NBTTagCompound;
 
 public class MessageTileSync implements IMessage
 {
@@ -18,6 +16,7 @@ public class MessageTileSync implements IMessage
 	int y;
 	int z;
 	NBTTagCompound nbt;
+
 	public MessageTileSync(TileEntityIEBase tile, NBTTagCompound nbt)
 	{
 		this.dimension = tile.getWorldObj().provider.dimensionId;
@@ -26,6 +25,7 @@ public class MessageTileSync implements IMessage
 		this.z = tile.zCoord;
 		this.nbt = nbt;
 	}
+
 	public MessageTileSync()
 	{
 	}
@@ -37,7 +37,7 @@ public class MessageTileSync implements IMessage
 		this.x = buf.readInt();
 		this.y = buf.readInt();
 		this.z = buf.readInt();
-		this.nbt =  ByteBufUtils.readTag(buf);
+		this.nbt = ByteBufUtils.readTag(buf);
 	}
 
 	@Override
@@ -47,7 +47,7 @@ public class MessageTileSync implements IMessage
 		buf.writeInt(this.x);
 		buf.writeInt(this.y);
 		buf.writeInt(this.z);
-		ByteBufUtils.writeTag(buf,this.nbt); 
+		ByteBufUtils.writeTag(buf, this.nbt);
 	}
 
 	public static class Handler implements IMessageHandler<MessageTileSync, IMessage>
@@ -55,13 +55,17 @@ public class MessageTileSync implements IMessage
 		@Override
 		public IMessage onMessage(MessageTileSync message, MessageContext ctx)
 		{
+			/* TODO gamerforEA code replace, old code:
 			World world = DimensionManager.getWorld(message.dimension);
-			if(world!=null)
+			if (world != null)
 			{
-				TileEntity tile = world.getTileEntity(message.x,message.y,message.z);
-				if(tile instanceof TileEntityIEBase)
-					((TileEntityIEBase)tile).receiveMessageFromClient(message.nbt);
-			}
+				TileEntity tile = world.getTileEntity(message.x, message.y, message.z);
+				if (tile instanceof TileEntityIEBase)
+					((TileEntityIEBase) tile).receiveMessageFromClient(message.nbt);
+			} */
+			NetworkMessageHandler.handleTileSync(ctx.getServerHandler().playerEntity, message.x, message.y, message.z, message.dimension, message.nbt);
+			// TODO gamerforEA code end
+
 			return null;
 		}
 	}

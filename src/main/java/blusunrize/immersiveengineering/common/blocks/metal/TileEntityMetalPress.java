@@ -1,9 +1,5 @@
 package blusunrize.immersiveengineering.common.blocks.metal;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map.Entry;
-
 import blusunrize.immersiveengineering.api.ComparableItemStack;
 import blusunrize.immersiveengineering.api.crafting.MetalPressRecipe;
 import blusunrize.immersiveengineering.common.Config;
@@ -28,6 +24,10 @@ import net.minecraft.util.AxisAlignedBB;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.oredict.OreDictionary;
 
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map.Entry;
+
 public class TileEntityMetalPress extends TileEntityMultiblockPart implements ISidedInventory, IEnergyReceiver
 {
 	public int facing = 2;
@@ -45,44 +45,47 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 	@Override
 	public TileEntityMetalPress master()
 	{
-		if(offset[0]==0&&offset[1]==0&&offset[2]==0)
+		if (this.offset[0] == 0 && this.offset[1] == 0 && this.offset[2] == 0)
 			return null;
-		TileEntity te = worldObj.getTileEntity(xCoord-offset[0], yCoord-offset[1], zCoord-offset[2]);
-		return te instanceof TileEntityMetalPress?(TileEntityMetalPress)te : null;
+		TileEntity te = this.worldObj.getTileEntity(this.xCoord - this.offset[0], this.yCoord - this.offset[1], this.zCoord - this.offset[2]);
+		return te instanceof TileEntityMetalPress ? (TileEntityMetalPress) te : null;
 	}
 
 	@Override
 	public ItemStack getOriginalBlock()
 	{
-		if(pos<0)
+		if (this.pos < 0)
 			return null;
 		ItemStack s = null;
-		try{
-			s = MultiblockMetalPress.instance.getStructureManual() [pos/3][pos%3][0];
-		}catch(Exception e)
+		try
+		{
+			s = MultiblockMetalPress.instance.getStructureManual()[this.pos / 3][this.pos % 3][0];
+		}
+		catch (Exception e)
 		{
 			e.printStackTrace();
 		}
-		return s!=null?s.copy():null;
+		return s != null ? s.copy() : null;
 	}
+
 	@Override
 	public void updateEntity()
 	{
-		if(!formed || pos!=4)
+		if (!this.formed || this.pos != 4)
 			return;
-		if (worldObj.isRemote)
+		if (this.worldObj.isRemote)
 		{
-			if (!active)
+			if (!this.active)
 				return;
-			for (int i = 0;i<process.length;i++)
+			for (int i = 0; i < this.process.length; i++)
 			{
-				if (process[i]>=0&&stopped!=i)
+				if (this.process[i] >= 0 && this.stopped != i)
 				{
-					process[i]++;
-					if (process[i]>MAX_PROCESS)
+					this.process[i]++;
+					if (this.process[i] > MAX_PROCESS)
 					{
-						inventory[i] = null;
-						process[i] = -1;
+						this.inventory[i] = null;
+						this.process[i] = -1;
 					}
 				}
 			}
@@ -90,106 +93,110 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 		}
 
 		boolean update = false;
-		for(int i=0; i<inventory.length; i++)
-			if(stopped!=i&&inventory[i]!=null)
+		for (int i = 0; i < this.inventory.length; i++)
+		{
+			if (this.stopped != i && this.inventory[i] != null)
 			{
-				if(process[i]>=MAX_PROCESS)
+				if (this.process[i] >= MAX_PROCESS)
 				{
-					ItemStack output = inventory[i].copy();
-					TileEntity inventoryTile = this.worldObj.getTileEntity(xCoord+(facing==4?-2:facing==5?2:0),yCoord,zCoord+(facing==2?-2:facing==3?2:0));
-					if(inventoryTile instanceof IInventory)
-						output = Utils.insertStackIntoInventory((IInventory)inventoryTile, output, ForgeDirection.OPPOSITES[facing]);
-					if(output!=null)
+					ItemStack output = this.inventory[i].copy();
+					TileEntity inventoryTile = this.worldObj.getTileEntity(this.xCoord + (this.facing == 4 ? -2 : this.facing == 5 ? 2 : 0), this.yCoord, this.zCoord + (this.facing == 2 ? -2 : this.facing == 3 ? 2 : 0));
+					if (inventoryTile instanceof IInventory)
+						output = Utils.insertStackIntoInventory((IInventory) inventoryTile, output, ForgeDirection.OPPOSITES[this.facing]);
+					if (output != null)
 					{
-						ForgeDirection fd = ForgeDirection.getOrientation(facing);
-						EntityItem ei = new EntityItem(worldObj, xCoord+.5+(facing==4?-2:facing==5?2:0),yCoord,zCoord+.5+(facing==2?-2:facing==3?2:0), output.copy());
-						ei.motionX = (0.075F * fd.offsetX);
+						ForgeDirection fd = ForgeDirection.getOrientation(this.facing);
+						EntityItem ei = new EntityItem(this.worldObj, this.xCoord + .5 + (this.facing == 4 ? -2 : this.facing == 5 ? 2 : 0), this.yCoord, this.zCoord + .5 + (this.facing == 2 ? -2 : this.facing == 3 ? 2 : 0), output.copy());
+						ei.motionX = 0.075F * fd.offsetX;
 						ei.motionY = 0.025000000372529D;
-						ei.motionZ = (0.075F * fd.offsetZ);
+						ei.motionZ = 0.075F * fd.offsetZ;
 						this.worldObj.spawnEntityInWorld(ei);
 					}
-					curRecipes[i] = null;
-					process[i]=-1;
-					inventory[i]=null;
+					this.curRecipes[i] = null;
+					this.process[i] = -1;
+					this.inventory[i] = null;
 					update = true;
 				}
-				if(curRecipes[i]==null)
-					curRecipes[i] = MetalPressRecipe.findRecipe(mold, inventory[i], true);
+				if (this.curRecipes[i] == null)
+					this.curRecipes[i] = MetalPressRecipe.findRecipe(this.mold, this.inventory[i], true);
 
-				int perTick = curRecipes[i]!=null?curRecipes[i].energy/MAX_PROCESS:0;
-				if((perTick==0 || this.energyStorage.extractEnergy(perTick, true)==perTick)&&process[i]>=0)
+				int perTick = this.curRecipes[i] != null ? this.curRecipes[i].energy / MAX_PROCESS : 0;
+				if ((perTick == 0 || this.energyStorage.extractEnergy(perTick, true) == perTick) && this.process[i] >= 0)
 				{
 					this.energyStorage.extractEnergy(perTick, false);
-					if(process[i]++==60 && curRecipes[i]!=null)
+					if (this.process[i]++ == 60 && this.curRecipes[i] != null)
 					{
-						this.inventory[i] = curRecipes[i].output.copy();
+						this.inventory[i] = this.curRecipes[i].output.copy();
 						update = true;
 					}
-					else if (process[i]==61&&mold!=null&&inventory[i].getItem()==Item.getItemFromBlock(Blocks.tnt))
+					else if (this.process[i] == 61 && this.mold != null && this.inventory[i].getItem() == Item.getItemFromBlock(Blocks.tnt))
 					{
-						worldObj.createExplosion(null, xCoord, yCoord, zCoord, 5, false);
-						inventory[i] = null;
-						process[i] = -1;
+						this.worldObj.createExplosion(null, this.xCoord, this.yCoord, this.zCoord, 5, false);
+						this.inventory[i] = null;
+						this.process[i] = -1;
 						update = true;
 					}
-					if (!active)
+					if (!this.active)
 					{
-						active = true;
+						this.active = true;
 						update = true;
 					}
 				}
-				else if (active)
+				else if (this.active)
 				{
-					active = false;
+					this.active = false;
 					update = true;
 				}
 			}
-			else if (stopped==i)
+			else if (this.stopped == i)
 			{
-				if (stoppedReqSize<0)
+				if (this.stoppedReqSize < 0)
 				{
-					MetalPressRecipe recipe = MetalPressRecipe.findRecipe(mold, inventory[i], false);
-					if (recipe!=null)
-						stoppedReqSize = recipe.inputSize;
+					MetalPressRecipe recipe = MetalPressRecipe.findRecipe(this.mold, this.inventory[i], false);
+					if (recipe != null)
+						this.stoppedReqSize = recipe.inputSize;
 					else
 					{
-						stopped = -1;
+						this.stopped = -1;
 						update = true;
 						continue;
 					}
 				}
-				if (stoppedReqSize<=inventory[i].stackSize)
-					stopped = -1;
+				if (this.stoppedReqSize <= this.inventory[i].stackSize)
+					this.stopped = -1;
 			}
-		if(update)
+		}
+		if (update)
 		{
 			this.markDirty();
-			worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+			this.worldObj.markBlockForUpdate(this.xCoord, this.yCoord, this.zCoord);
 		}
 	}
 
 	public int getNextProcessID()
 	{
-		if(master()!=null)
-			return master().getNextProcessID();
+		TileEntityMetalPress master = this.master();
+		if (master != null)
+			return master.getNextProcessID();
 		int lowestProcess = Integer.MAX_VALUE;
-		for(int i=0; i<inventory.length; i++)
-			if(inventory[i]==null)
+		for (int i = 0; i < this.inventory.length; i++)
+		{
+			if (this.inventory[i] == null)
 			{
-				if (lowestProcess==Integer.MAX_VALUE)
+				if (lowestProcess == Integer.MAX_VALUE)
 				{
 					lowestProcess = 200;
-					for(int j=0; j<inventory.length; j++)
+					for (int j = 0; j < this.inventory.length; j++)
 					{
-						if(inventory[j]!=null && process[j]<lowestProcess && process[j]>=0)
-							lowestProcess = process[j];
+						if (this.inventory[j] != null && this.process[j] < lowestProcess && this.process[j] >= 0)
+							lowestProcess = this.process[j];
 					}
 				}
-				if(lowestProcess>40)
+				if (lowestProcess > 40)
 					return i;
-				else
-					return -1;
+				return -1;
 			}
+		}
 		return -1;
 	}
 
@@ -197,32 +204,35 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 	public void readCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
 		super.readCustomNBT(nbt, descPacket);
-		facing = nbt.getInteger("facing");
+		this.facing = nbt.getInteger("facing");
 		int[] processTmp = nbt.getIntArray("process");
-		inventory = Utils.readInventory(nbt.getTagList("inventory", 10), 3);
-		for (int i = 0;i<processTmp.length;i++)
-			if ((process[i]<0^processTmp[i]<0)||!descPacket)
-				process[i] = processTmp[i];
-		energyStorage.readFromNBT(nbt);
-		mold = ItemStack.loadItemStackFromNBT(nbt.getCompoundTag("mold"));
+		this.inventory = Utils.readInventory(nbt.getTagList("inventory", 10), 3);
+		for (int i = 0; i < processTmp.length; i++)
+		{
+			if (this.process[i] < 0 ^ processTmp[i] < 0 || !descPacket)
+				this.process[i] = processTmp[i];
+		}
+		this.energyStorage.readFromNBT(nbt);
+		this.mold = ItemStack.loadItemStackFromNBT(nbt.getCompoundTag("mold"));
 		if (descPacket)
-			active = nbt.getBoolean("active");
+			this.active = nbt.getBoolean("active");
 		if (nbt.hasKey("stoppedSlot"))
-			stopped = nbt.getInteger("stoppedSlot");
+			this.stopped = nbt.getInteger("stoppedSlot");
 	}
+
 	@Override
 	public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
 		super.writeCustomNBT(nbt, descPacket);
-		nbt.setInteger("facing", facing);
-		nbt.setIntArray("process", process);
-		energyStorage.writeToNBT(nbt);
-		nbt.setTag("inventory", Utils.writeInventory(inventory));
-		if(this.mold!=null)
+		nbt.setInteger("facing", this.facing);
+		nbt.setIntArray("process", this.process);
+		this.energyStorage.writeToNBT(nbt);
+		nbt.setTag("inventory", Utils.writeInventory(this.inventory));
+		if (this.mold != null)
 			nbt.setTag("mold", this.mold.writeToNBT(new NBTTagCompound()));
 		if (descPacket)
-			nbt.setBoolean("active", active);
-		nbt.setInteger("stoppedSlot", stopped);
+			nbt.setBoolean("active", this.active);
+		nbt.setInteger("stoppedSlot", this.stopped);
 	}
 
 	@Override
@@ -233,30 +243,33 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 
 	@SideOnly(Side.CLIENT)
 	private AxisAlignedBB renderAABB;
+
 	@Override
 	@SideOnly(Side.CLIENT)
 	public AxisAlignedBB getRenderBoundingBox()
 	{
-		if (!formed)
-			return AxisAlignedBB.getBoundingBox(xCoord,yCoord,zCoord, xCoord,yCoord,zCoord);
-		if(renderAABB==null)
-			if(pos==4)
-				renderAABB = AxisAlignedBB.getBoundingBox(xCoord-1,yCoord-1,zCoord-1, xCoord+2,yCoord+2,zCoord+2);
+		if (!this.formed)
+			return AxisAlignedBB.getBoundingBox(this.xCoord, this.yCoord, this.zCoord, this.xCoord, this.yCoord, this.zCoord);
+		if (this.renderAABB == null)
+			if (this.pos == 4)
+				this.renderAABB = AxisAlignedBB.getBoundingBox(this.xCoord - 1, this.yCoord - 1, this.zCoord - 1, this.xCoord + 2, this.yCoord + 2, this.zCoord + 2);
 			else
-				renderAABB = AxisAlignedBB.getBoundingBox(xCoord,yCoord,zCoord, xCoord,yCoord,zCoord);
-		return renderAABB;
+				this.renderAABB = AxisAlignedBB.getBoundingBox(this.xCoord, this.yCoord, this.zCoord, this.xCoord, this.yCoord, this.zCoord);
+		return this.renderAABB;
 	}
+
 	@Override
 	@SideOnly(Side.CLIENT)
 	public double getMaxRenderDistanceSquared()
 	{
-		return super.getMaxRenderDistanceSquared()*Config.getDouble("increasedTileRenderdistance");
+		return super.getMaxRenderDistanceSquared() * Config.getDouble("increasedTileRenderdistance");
 	}
+
 	@Override
 	public float[] getBlockBounds()
 	{
-		if(pos<3)
-			return new float[]{0,0,0,1,1,1};
+		if (this.pos < 3)
+			return new float[] { 0, 0, 0, 1, 1, 1 };
 
 		float xMin = 0;
 		float yMin = 0;
@@ -265,249 +278,264 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 		float yMax = 1;
 		float zMax = 1;
 
-		if(pos%3==0||pos%3==2)
+		if (this.pos % 3 == 0 || this.pos % 3 == 2)
 			yMax = .125f;
 
-		return new float[]{xMin,yMin,zMin, xMax,yMax,zMax};
+		return new float[] { xMin, yMin, zMin, xMax, yMax, zMax };
 	}
 
 	@Override
 	public void invalidate()
 	{
 		super.invalidate();
-		
-		if (!worldObj.isRemote&&pos==4&&mold!=null)
+
+		if (!this.worldObj.isRemote && this.pos == 4 && this.mold != null)
 		{
-			EntityItem moldDrop = new EntityItem(worldObj, xCoord+.5, yCoord+.5, zCoord+.5, mold);
-			worldObj.spawnEntityInWorld(moldDrop);
+			EntityItem moldDrop = new EntityItem(this.worldObj, this.xCoord + .5, this.yCoord + .5, this.zCoord + .5, this.mold);
+			this.worldObj.spawnEntityInWorld(moldDrop);
 		}
-		
-		if(formed && !worldObj.isRemote)
+
+		if (this.formed && !this.worldObj.isRemote)
 		{
-			int f = facing;
-			TileEntity master = master();
-			if(master==null)
+			int f = this.facing;
+			TileEntity master = this.master();
+			if (master == null)
 				master = this;
 
 			int startX = master.xCoord;
 			int startY = master.yCoord;
 			int startZ = master.zCoord;
 
-			for(int yy=-1;yy<=1;yy++)
-				for(int l=-1; l<=1; l++)
+			for (int yy = -1; yy <= 1; yy++)
+			{
+				for (int l = -1; l <= 1; l++)
 				{
-					int xx = f>3?l:0;
-					int zz = f<4?l:0;
+					int xx = f > 3 ? l : 0;
+					int zz = f < 4 ? l : 0;
 					ItemStack s = null;
-					TileEntity te = worldObj.getTileEntity(startX+xx,startY+yy,startZ+zz);
-					if(te instanceof TileEntityMetalPress)
+					TileEntity te = this.worldObj.getTileEntity(startX + xx, startY + yy, startZ + zz);
+					if (te instanceof TileEntityMetalPress)
 					{
-						s = ((TileEntityMetalPress)te).getOriginalBlock();
-						((TileEntityMetalPress)te).formed=false;
+						s = ((TileEntityMetalPress) te).getOriginalBlock();
+						((TileEntityMetalPress) te).formed = false;
 					}
-					if(startX+xx==xCoord && startY+yy==yCoord && startZ+zz==zCoord)
+					if (startX + xx == this.xCoord && startY + yy == this.yCoord && startZ + zz == this.zCoord)
 						s = this.getOriginalBlock();
-					if(s!=null && Block.getBlockFromItem(s.getItem())!=null)
+					if (s != null && Block.getBlockFromItem(s.getItem()) != null)
 					{
-						if(startX+xx==xCoord && startY+yy==yCoord && startZ+zz==zCoord)
-							worldObj.spawnEntityInWorld(new EntityItem(worldObj, xCoord+.5,yCoord+.5,zCoord+.5, s));
+						if (startX + xx == this.xCoord && startY + yy == this.yCoord && startZ + zz == this.zCoord)
+							this.worldObj.spawnEntityInWorld(new EntityItem(this.worldObj, this.xCoord + .5, this.yCoord + .5, this.zCoord + .5, s));
 						else
 						{
-							if(Block.getBlockFromItem(s.getItem())==IEContent.blockMetalMultiblocks)
-								worldObj.setBlockToAir(startX+xx,startY+yy,startZ+zz);
+							if (Block.getBlockFromItem(s.getItem()) == IEContent.blockMetalMultiblocks)
+								this.worldObj.setBlockToAir(startX + xx, startY + yy, startZ + zz);
 							int meta = s.getItemDamage();
-							worldObj.setBlock(startX+xx,startY+yy,startZ+zz, Block.getBlockFromItem(s.getItem()), meta, 0x3);
+							this.worldObj.setBlock(startX + xx, startY + yy, startZ + zz, Block.getBlockFromItem(s.getItem()), meta, 0x3);
 						}
-						TileEntity tile = worldObj.getTileEntity(startX+xx,startY+yy,startZ+zz);
-						if(tile instanceof TileEntityConveyorBelt)
-							((TileEntityConveyorBelt)tile).facing = ForgeDirection.OPPOSITES[f];
+						TileEntity tile = this.worldObj.getTileEntity(startX + xx, startY + yy, startZ + zz);
+						if (tile instanceof TileEntityConveyorBelt)
+							((TileEntityConveyorBelt) tile).facing = ForgeDirection.OPPOSITES[f];
 					}
 				}
+			}
 		}
 	}
 
 	@Override
 	public int getSizeInventory()
 	{
-		if(!formed)
+		if (!this.formed)
 			return 0;
-		return inventory.length;
+		return this.inventory.length;
 	}
+
 	@Override
 	public ItemStack getStackInSlot(int slot)
 	{
-		if(!formed)
+		if (!this.formed)
 			return null;
-		TileEntityMetalPress master = master();
-		if(master!=null)
+		TileEntityMetalPress master = this.master();
+		if (master != null)
 			return master.getStackInSlot(slot);
-		if(slot<inventory.length)
-			return inventory[slot];
+		if (slot < this.inventory.length)
+			return this.inventory[slot];
 		return null;
 	}
+
 	@Override
 	public ItemStack decrStackSize(int slot, int amount)
 	{
-		if(!formed)
+		if (!this.formed)
 			return null;
-		TileEntityMetalPress master = master();
-		if(master!=null)
-			return master.decrStackSize(slot,amount);
-		ItemStack stack = getStackInSlot(slot);
-		if(stack != null)
-			if(stack.stackSize <= amount)
-				setInventorySlotContents(slot, null);
+		TileEntityMetalPress master = this.master();
+		if (master != null)
+			return master.decrStackSize(slot, amount);
+		ItemStack stack = this.getStackInSlot(slot);
+		if (stack != null)
+			if (stack.stackSize <= amount)
+				this.setInventorySlotContents(slot, null);
 			else
 			{
 				stack = stack.splitStack(amount);
-				if(stack.stackSize == 0)
-					setInventorySlotContents(slot, null);
+				if (stack.stackSize == 0)
+					this.setInventorySlotContents(slot, null);
 			}
 		this.markDirty();
 		return stack;
 	}
+
 	@Override
 	public ItemStack getStackInSlotOnClosing(int slot)
 	{
-		if(!formed)
+		if (!this.formed)
 			return null;
-		TileEntityMetalPress master = master();
-		if(master!=null)
+		TileEntityMetalPress master = this.master();
+		if (master != null)
 			return master.getStackInSlotOnClosing(slot);
-		ItemStack stack = getStackInSlot(slot);
+		ItemStack stack = this.getStackInSlot(slot);
 		if (stack != null)
-			setInventorySlotContents(slot, null);
+			this.setInventorySlotContents(slot, null);
 		return stack;
 	}
+
 	@Override
 	public void setInventorySlotContents(int slot, ItemStack stack)
 	{
-		if(!formed)
+		if (!this.formed)
 			return;
-		TileEntityMetalPress master = master();
-		if(master!=null)
+		TileEntityMetalPress master = this.master();
+		if (master != null)
 		{
-			master.setInventorySlotContents(slot,stack);
+			master.setInventorySlotContents(slot, stack);
 			return;
 		}
-		int stackLimit = getInventoryStackLimit();
-		inventory[slot] = stack;
-		process[slot] = stack!=null?0:-1;
+		int stackLimit = this.getInventoryStackLimit();
+		this.inventory[slot] = stack;
+		this.process[slot] = stack != null ? 0 : -1;
 		if (stack != null && stack.stackSize > stackLimit)
 			stack.stackSize = stackLimit;
-		MetalPressRecipe recipe = MetalPressRecipe.findRecipe(mold, stack, false);
-		if (recipe!=null&&recipe.inputSize>inventory[slot].stackSize)
+		MetalPressRecipe recipe = MetalPressRecipe.findRecipe(this.mold, stack, false);
+		if (recipe != null && recipe.inputSize > this.inventory[slot].stackSize)
 		{
-			stopped = slot;
-			stoppedReqSize = recipe.inputSize;
+			this.stopped = slot;
+			this.stoppedReqSize = recipe.inputSize;
 		}
 		this.markDirty();
-		worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+		this.worldObj.markBlockForUpdate(this.xCoord, this.yCoord, this.zCoord);
 	}
+
 	@Override
 	public String getInventoryName()
 	{
 		return "IEMetalPress";
 	}
+
 	@Override
 	public boolean hasCustomInventoryName()
 	{
 		return false;
 	}
+
 	@Override
 	public int getInventoryStackLimit()
 	{
-		TileEntityMetalPress master = master();
-		if(master!=null)
+		TileEntityMetalPress master = this.master();
+		if (master != null)
 			return master.getInventoryStackLimit();
-		if (stopped>=0)
+		if (this.stopped >= 0)
 		{
 			//some stack is waiting for more items to be able to process
-			ItemStack input = inventory[stopped];
-			MetalPressRecipe recipe = MetalPressRecipe.findRecipe(mold, input, false);
-			if (recipe!=null)
+			ItemStack input = this.inventory[this.stopped];
+			MetalPressRecipe recipe = MetalPressRecipe.findRecipe(this.mold, input, false);
+			if (recipe != null)
 				return recipe.inputSize;
-			else
-			{
-				stopped = -1;
-				stoppedReqSize = -1;
-			}
+			this.stopped = -1;
+			this.stoppedReqSize = -1;
 		}
-		if (minSizePerMold==null||minSizePerMold.isEmpty())
+		if (minSizePerMold == null || minSizePerMold.isEmpty())
 		{
 			minSizePerMold = new HashMap<>(MetalPressRecipe.recipeList.size());
-			for (Entry<ComparableItemStack, Collection<MetalPressRecipe>> r:MetalPressRecipe.recipeList.asMap().entrySet())
+			for (Entry<ComparableItemStack, Collection<MetalPressRecipe>> r : MetalPressRecipe.recipeList.asMap().entrySet())
 			{
 				int min = Integer.MAX_VALUE;
-				for (MetalPressRecipe p:r.getValue())
-					if (p.inputSize<min)
+				for (MetalPressRecipe p : r.getValue())
+				{
+					if (p.inputSize < min)
 						min = p.inputSize;
+				}
 				minSizePerMold.put(r.getKey(), min);
 			}
 		}
-		if (mold==null)
+		if (this.mold == null)
 			return 1;
-		ComparableItemStack compStack = new ComparableItemStack(mold);
-		return minSizePerMold.containsKey(compStack)?minSizePerMold.get(compStack):1;
+		ComparableItemStack compStack = new ComparableItemStack(this.mold);
+		return minSizePerMold.getOrDefault(compStack, 1);
 	}
+
 	@Override
 	public boolean isUseableByPlayer(EntityPlayer player)
 	{
-		return worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this?false:formed&&player.getDistanceSq(xCoord+.5D,yCoord+.5D,zCoord+.5D)<=64;
+		return this.worldObj.getTileEntity(this.xCoord, this.yCoord, this.zCoord) == this && this.formed && player.getDistanceSq(this.xCoord + .5D, this.yCoord + .5D, this.zCoord + .5D) <= 64;
 	}
+
 	@Override
 	public void openInventory()
 	{
 	}
+
 	@Override
 	public void closeInventory()
 	{
 	}
+
 	@Override
 	public boolean isItemValidForSlot(int slot, ItemStack stack)
 	{
-		if(!formed||stack==null)
+		if (!this.formed || stack == null)
 			return false;
-		TileEntityMetalPress master = master();
-		if(master!=null)
-			return master.isItemValidForSlot(slot,stack);
-		if(this.mold!=null)
-			return inventory[slot]==null||OreDictionary.itemMatches(stack, inventory[slot], true);
+		TileEntityMetalPress master = this.master();
+		if (master != null)
+			return master.isItemValidForSlot(slot, stack);
+		if (this.mold != null)
+			return this.inventory[slot] == null || OreDictionary.itemMatches(stack, this.inventory[slot], true);
 		return true;
 	}
+
 	@Override
 	public int[] getAccessibleSlotsFromSide(int side)
 	{
-		if(!formed)
+		if (!this.formed)
 			return new int[0];
-		if(pos==3)
+		if (this.pos == 3)
 		{
-			TileEntityMetalPress master = master();
-			if (master.stopped>=0)
-				return new int[]{master.stopped};
-			int next = getNextProcessID();
-			if(next==-1)
+			TileEntityMetalPress master = this.master();
+			if (master.stopped >= 0)
+				return new int[] { master.stopped };
+			int next = this.getNextProcessID();
+			if (next == -1)
 				return new int[0];
-			return new int[]{next};
+			return new int[] { next };
 		}
 		return new int[0];
 	}
+
 	@Override
 	public boolean canInsertItem(int slot, ItemStack stack, int side)
 	{
-		if(!formed)
+		if (!this.formed)
 			return false;
-		if(pos==3 && side==ForgeDirection.OPPOSITES[facing])
+		if (this.pos == 3 && side == ForgeDirection.OPPOSITES[this.facing])
 		{
-			if (!isItemValidForSlot(slot,stack))
+			if (!this.isItemValidForSlot(slot, stack))
 				return false;
-			TileEntityMetalPress master = master();
-			if (master.inventory[slot]==null)
-				return stack.stackSize<=master.getInventoryStackLimit();
-			return master.inventory[slot].stackSize+stack.stackSize<=master.getInventoryStackLimit();
+			TileEntityMetalPress master = this.master();
+			if (master.inventory[slot] == null)
+				return stack.stackSize <= master.getInventoryStackLimit();
+			return master.inventory[slot].stackSize + stack.stackSize <= master.getInventoryStackLimit();
 		}
 		return false;
 	}
+
 	@Override
 	public boolean canExtractItem(int slot, ItemStack stack, int side)
 	{
@@ -517,37 +545,47 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 	@Override
 	public boolean canConnectEnergy(ForgeDirection from)
 	{
-		return formed && pos==7 && from==ForgeDirection.UP;
+		return this.formed && this.pos == 7 && from == ForgeDirection.UP;
 	}
+
 	@Override
 	public int receiveEnergy(ForgeDirection from, int maxReceive, boolean simulate)
 	{
-		TileEntityMetalPress master = master();
-		if(formed && pos==7 && from==ForgeDirection.UP && master!=null)
+		if (this.formed && this.pos == 7 && from == ForgeDirection.UP)
 		{
+			TileEntityMetalPress master = this.master();
+			if (master == null)
+				return 0;
+
 			int rec = master.energyStorage.receiveEnergy(maxReceive, simulate);
-			if(rec>0)
+
+			// TODO gamerforEA code start
+			if (rec > 0)
+				// TODO gamerforEA code end
 				master.markDirty();
-			if(rec>0)
-				worldObj.markBlockForUpdate(master.xCoord, master.yCoord, master.zCoord);
+
+			if (rec > 0)
+				this.worldObj.markBlockForUpdate(master.xCoord, master.yCoord, master.zCoord);
 			return rec;
 		}
 		return 0;
 	}
+
 	@Override
 	public int getEnergyStored(ForgeDirection from)
 	{
-		TileEntityMetalPress master = master();
-		if(master!=null)
+		TileEntityMetalPress master = this.master();
+		if (master != null)
 			return master.energyStorage.getEnergyStored();
-		return energyStorage.getEnergyStored();
+		return this.energyStorage.getEnergyStored();
 	}
+
 	@Override
 	public int getMaxEnergyStored(ForgeDirection from)
 	{
-		TileEntityMetalPress master = master();
-		if(master!=null)
+		TileEntityMetalPress master = this.master();
+		if (master != null)
 			return master.energyStorage.getMaxEnergyStored();
-		return energyStorage.getMaxEnergyStored();
+		return this.energyStorage.getMaxEnergyStored();
 	}
 }

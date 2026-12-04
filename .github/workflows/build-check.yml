@@ -15,10 +15,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '8'
+      - name: Check out EventHelper sources
+        uses: actions/checkout@v4
+        with:
+          repository: Max-Haswell/EventHelper
+          ref: 9a67b3554ac3a292a6ed2a03365fe8e87df42b19
+          path: .ci-eventhelper
+      - name: Build EventHelper development API
+        working-directory: .ci-eventhelper
+        run: ./gradlew --no-daemon setupCIWorkspace devJar
       - name: Build without publishing
         run: |
           set +e
-          ./gradlew --no-daemon setupCIWorkspace build --stacktrace > build-check.log 2>&1
+          ./gradlew --no-daemon setupCIWorkspace build -Pdistribution=client --stacktrace > build-check.log 2>&1
           status=$?
           tail -n 250 build-check.log
           if [ "$status" -ne 0 ]; then
@@ -29,6 +38,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: immersive-engineering-1.7.10-test
-          path: build/libs/ImmersiveEngineering-0.7.7.jar
+          path: build/libs/ImmersiveEngineering-v0.7.8-client.jar
           if-no-files-found: error
           retention-days: 14

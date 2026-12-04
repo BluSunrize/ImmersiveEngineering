@@ -1,11 +1,5 @@
 package blusunrize.immersiveengineering.common.blocks.metal;
 
-import static blusunrize.immersiveengineering.common.util.Utils.toIIC;
-
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Set;
-
 import blusunrize.immersiveengineering.api.energy.IImmersiveConnectable;
 import blusunrize.immersiveengineering.api.energy.ImmersiveNetHandler;
 import blusunrize.immersiveengineering.api.energy.ImmersiveNetHandler.AbstractConnection;
@@ -23,6 +17,7 @@ import cofh.api.energy.IEnergyReceiver;
 import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import ic2.api.energy.tile.IEnergySink;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
@@ -30,54 +25,67 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.util.Vec3;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+import static blusunrize.immersiveengineering.common.util.Utils.toIIC;
+
 @Optional.Interface(iface = "ic2.api.energy.tile.IEnergySink", modid = "IC2")
-public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implements IEnergyHandler, ic2.api.energy.tile.IEnergySink
+public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implements IEnergyHandler, IEnergySink
 {
-	boolean inICNet=false;
-	public int facing=0;
+	boolean inICNet = false;
+	public int facing = 0;
 	private long lastTransfer = -1;
-	public int currentTickAccepted=0;
+	public int currentTickAccepted = 0;
 	public static int[] connectorInputValues = {};
-	public int energyStored=0;
+	public int energyStored = 0;
 
 	@Override
 	public void updateEntity()
 	{
-		if (!worldObj.isRemote) {
-			if (Lib.IC2 && !this.inICNet) {
+		if (!this.worldObj.isRemote)
+		{
+			if (Lib.IC2 && !this.inICNet)
+			{
 				IC2Helper.loadIC2Tile(this);
 				this.inICNet = true;
 			}
-			if (energyStored > 0) {
-				int temp = this.transferEnergy(energyStored, true, 0);
+			if (this.energyStored > 0)
+			{
+				int temp = this.transferEnergy(this.energyStored, true, 0);
 				if (temp > 0)
 				{
-					energyStored -= this.transferEnergy(temp, false, 0);
-					markDirty();
+					this.energyStored -= this.transferEnergy(temp, false, 0);
+					this.markDirty();
 				}
 			}
-			currentTickAccepted = 0;
+			this.currentTickAccepted = 0;
 		}
 	}
+
 	@Override
 	public void invalidate()
 	{
 		super.invalidate();
-		unload();
+		this.unload();
 	}
+
 	void unload()
 	{
-		if(Lib.IC2 && this.inICNet)
+		if (Lib.IC2 && this.inICNet)
 		{
 			IC2Helper.unloadIC2Tile(this);
 			this.inICNet = false;
 		}
 	}
+
 	@Override
 	public void onChunkUnload()
 	{
 		super.onChunkUnload();
-		unload();
+		this.unload();
 	}
 
 	@Override
@@ -95,37 +103,43 @@ public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implem
 	@Override
 	public boolean isEnergyOutput()
 	{
-		ForgeDirection fd = ForgeDirection.getOrientation(facing);
-		TileEntity tile = worldObj.getTileEntity(xCoord+fd.offsetX, yCoord+fd.offsetY, zCoord+fd.offsetZ);
-		return tile !=null && (tile instanceof IEnergyReceiver || (Lib.IC2 && IC2Helper.isEnergySink(tile)) || (Lib.GREG && GregTechHelper.gregtech_isValidEnergyOutput(tile)));
+		ForgeDirection fd = ForgeDirection.getOrientation(this.facing);
+		TileEntity tile = this.worldObj.getTileEntity(this.xCoord + fd.offsetX, this.yCoord + fd.offsetY, this.zCoord + fd.offsetZ);
+		return tile != null && (tile instanceof IEnergyReceiver || Lib.IC2 && IC2Helper.isEnergySink(tile) || Lib.GREG && GregTechHelper.gregtech_isValidEnergyOutput(tile));
 	}
+
 	@Override
 	public int outputEnergy(int amount, boolean simulate, int energyType)
 	{
-		int acceptanceLeft = getMaxOutput()-currentTickAccepted;
-		if(acceptanceLeft<=0)
+		// TODO gamerforEA code start
+		if (amount <= 0)
 			return 0;
+		// TODO gamerforEA code end
+
+		int acceptanceLeft = this.getMaxOutput() - this.currentTickAccepted;
+		if (acceptanceLeft <= 0)
+			return 0;
+
 		int toAccept = Math.min(acceptanceLeft, amount);
 
-		ForgeDirection fd = ForgeDirection.getOrientation(facing);
-		TileEntity capacitor = worldObj.getTileEntity(xCoord+fd.offsetX, yCoord+fd.offsetY, zCoord+fd.offsetZ);
+		ForgeDirection fd = ForgeDirection.getOrientation(this.facing);
+		TileEntity capacitor = this.worldObj.getTileEntity(this.xCoord + fd.offsetX, this.yCoord + fd.offsetY, this.zCoord + fd.offsetZ);
 		int ret = 0;
-		if(capacitor instanceof IEnergyReceiver && ((IEnergyReceiver)capacitor).canConnectEnergy(fd.getOpposite()))
-			ret = ((IEnergyReceiver)capacitor).receiveEnergy(fd.getOpposite(), toAccept, simulate);
-		else if(Lib.IC2 && IC2Helper.isAcceptingEnergySink(capacitor, this, fd.getOpposite()))
+		if (capacitor instanceof IEnergyReceiver && ((IEnergyReceiver) capacitor).canConnectEnergy(fd.getOpposite()))
+			ret = ((IEnergyReceiver) capacitor).receiveEnergy(fd.getOpposite(), toAccept, simulate);
+		else if (Lib.IC2 && IC2Helper.isAcceptingEnergySink(capacitor, this, fd.getOpposite()))
 		{
-			double left = IC2Helper.injectEnergy(capacitor, fd.getOpposite(), ModCompatability.convertRFtoEU(toAccept, getIC2Tier()), canTakeHV()?(256*256): canTakeMV()?(128*128) : (32*32), simulate);
-			ret = toAccept-ModCompatability.convertEUtoRF(left);
+			double left = IC2Helper.injectEnergy(capacitor, fd.getOpposite(), ModCompatability.convertRFtoEU(toAccept, this.getIC2Tier()), this.canTakeHV() ? 256 * 256 : this.canTakeMV() ? 128 * 128 : 32 * 32, simulate);
+			ret = toAccept - ModCompatability.convertEUtoRF(left);
 		}
-		else if(Lib.GREG && GregTechHelper.gregtech_isValidEnergyOutput(capacitor))
+		else if (Lib.GREG && GregTechHelper.gregtech_isValidEnergyOutput(capacitor))
 		{
-			long translAmount = (long)ModCompatability.convertRFtoEU(toAccept, getIC2Tier());
-			long accepted = GregTechHelper.gregtech_outputGTPower(capacitor, (byte)fd.getOpposite().ordinal(), translAmount, 1L, simulate);
-			int reConv =  ModCompatability.convertEUtoRF(accepted);
-			ret = reConv;
+			long translAmount = (long) ModCompatability.convertRFtoEU(toAccept, this.getIC2Tier());
+			long accepted = GregTechHelper.gregtech_outputGTPower(capacitor, (byte) fd.getOpposite().ordinal(), translAmount, 1L, simulate);
+			ret = ModCompatability.convertEUtoRF(accepted);
 		}
-		if(!simulate)
-			currentTickAccepted+=ret;
+		if (!simulate)
+			this.currentTickAccepted += ret;
 		return ret;
 	}
 
@@ -133,51 +147,55 @@ public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implem
 	public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
 		super.writeCustomNBT(nbt, descPacket);
-		nbt.setInteger("facing", facing);
-		nbt.setLong("lastTransfer", lastTransfer);
-		nbt.setInteger("stored", energyStored);
+		nbt.setInteger("facing", this.facing);
+		nbt.setLong("lastTransfer", this.lastTransfer);
+		nbt.setInteger("stored", this.energyStored);
 	}
+
 	@Override
 	public void readCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
 		super.readCustomNBT(nbt, descPacket);
-		facing = nbt.getInteger("facing");
-		lastTransfer = nbt.getLong("lastTransfer");
-		energyStored = nbt.getInteger("stored");
+		this.facing = nbt.getInteger("facing");
+		this.lastTransfer = nbt.getLong("lastTransfer");
+		this.energyStored = nbt.getInteger("stored");
 	}
 
 	@Override
 	public Vec3 getRaytraceOffset(IImmersiveConnectable link)
 	{
-		ForgeDirection fd = ForgeDirection.getOrientation(facing).getOpposite();
-		return Vec3.createVectorHelper(.5+fd.offsetX*.0625, .5+fd.offsetY*.0625, .5+fd.offsetZ*.0625);
+		ForgeDirection fd = ForgeDirection.getOrientation(this.facing).getOpposite();
+		return Vec3.createVectorHelper(.5 + fd.offsetX * .0625, .5 + fd.offsetY * .0625, .5 + fd.offsetZ * .0625);
 	}
+
 	@Override
 	public Vec3 getConnectionOffset(Connection con)
 	{
-		ForgeDirection fd = ForgeDirection.getOrientation(facing).getOpposite();
-		double conRadius = con.cableType.getRenderDiameter()/2;
-		return Vec3.createVectorHelper(.5-conRadius*fd.offsetX, .5-conRadius*fd.offsetY, .5-conRadius*fd.offsetZ);
+		ForgeDirection fd = ForgeDirection.getOrientation(this.facing).getOpposite();
+		double conRadius = con.cableType.getRenderDiameter() / 2;
+		return Vec3.createVectorHelper(.5 - conRadius * fd.offsetX, .5 - conRadius * fd.offsetY, .5 - conRadius * fd.offsetZ);
 	}
 
 	@SideOnly(Side.CLIENT)
 	private AxisAlignedBB renderAABB;
+
 	@SideOnly(Side.CLIENT)
 	@Override
 	public AxisAlignedBB getRenderBoundingBox()
 	{
-		if(renderAABB==null)
+		if (this.renderAABB == null)
 		{
-			if(Config.getBoolean("increasedRenderboxes"))
+			if (Config.getBoolean("increasedRenderboxes"))
 			{
-				int inc = getRenderRadiusIncrease();
-				renderAABB = AxisAlignedBB.getBoundingBox(xCoord-inc,yCoord-inc,zCoord-inc, xCoord+inc+1,yCoord+inc+1,zCoord+inc+1);
+				int inc = this.getRenderRadiusIncrease();
+				this.renderAABB = AxisAlignedBB.getBoundingBox(this.xCoord - inc, this.yCoord - inc, this.zCoord - inc, this.xCoord + inc + 1, this.yCoord + inc + 1, this.zCoord + inc + 1);
 			}
 			else
-				renderAABB = super.getRenderBoundingBox();
+				this.renderAABB = super.getRenderBoundingBox();
 		}
-		return renderAABB;
+		return this.renderAABB;
 	}
+
 	int getRenderRadiusIncrease()
 	{
 		return WireType.COPPER.getMaxLength();
@@ -186,42 +204,46 @@ public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implem
 	@Override
 	public boolean canConnectEnergy(ForgeDirection from)
 	{
-		return from.ordinal()==facing;
+		return from.ordinal() == this.facing;
 	}
+
 	@Override
-	public int receiveEnergy(ForgeDirection from, int maxReceive,boolean simulate)
+	public int receiveEnergy(ForgeDirection from, int maxReceive, boolean simulate)
 	{
-		if(worldObj.isRemote)
+		if (this.worldObj.isRemote)
 			return 0;
-		if(worldObj.getTotalWorldTime()==lastTransfer)
-			return 0;
-
-		int accepted = Math.min(Math.min(getMaxOutput(),getMaxInput()), maxReceive);
-		accepted = Math.min(getMaxOutput()-energyStored, accepted);
-		if(accepted<=0)
+		if (this.worldObj.getTotalWorldTime() == this.lastTransfer)
 			return 0;
 
-		if(!simulate)
+		int accepted = Math.min(Math.min(this.getMaxOutput(), this.getMaxInput()), maxReceive);
+		accepted = Math.min(this.getMaxOutput() - this.energyStored, accepted);
+		if (accepted <= 0)
+			return 0;
+
+		if (!simulate)
 		{
-			energyStored += accepted;
-			lastTransfer = worldObj.getTotalWorldTime();
-			markDirty();
+			this.energyStored += accepted;
+			this.lastTransfer = this.worldObj.getTotalWorldTime();
+			this.markDirty();
 		}
 
 		return accepted;
 	}
+
 	@Override
 	public int getEnergyStored(ForgeDirection from)
 	{
-		return energyStored;
+		return this.energyStored;
 	}
+
 	@Override
 	public int getMaxEnergyStored(ForgeDirection from)
 	{
-		return getMaxInput();
+		return this.getMaxInput();
 	}
+
 	@Override
-	public int extractEnergy(ForgeDirection from, int maxExtract,boolean simulate)
+	public int extractEnergy(ForgeDirection from, int maxExtract, boolean simulate)
 	{
 		return 0;
 	}
@@ -229,25 +251,37 @@ public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implem
 	public int transferEnergy(int energy, boolean simulate, final int energyType)
 	{
 		int received = 0;
-		if(!worldObj.isRemote)
+		if (!this.worldObj.isRemote)
 		{
-			Set<AbstractConnection> outputs = ImmersiveNetHandler.INSTANCE.getIndirectEnergyConnections(Utils.toCC(this), worldObj);
-			int powerLeft = Math.min(Math.min(getMaxOutput(),getMaxInput()), energy);
-			final int powerForSort = powerLeft;
-
-			if(outputs.size()<1)
+			Set<AbstractConnection> outputs = ImmersiveNetHandler.INSTANCE.getIndirectEnergyConnections(Utils.toCC(this), this.worldObj);
+			if (outputs.size() < 1)
 				return 0;
 
+			int powerLeft = Math.min(Math.min(this.getMaxOutput(), this.getMaxInput()), energy);
+			final int powerForSort = powerLeft;
+
+			// TODO gamerforEA code start
+			if (powerForSort <= 0)
+				return 0;
+			// TODO gamerforEA code end
+
 			int sum = 0;
-			HashMap<AbstractConnection,Integer> powerSorting = new HashMap<AbstractConnection,Integer>();
-			for(AbstractConnection con : outputs)
+			HashMap<AbstractConnection, Integer> powerSorting = new HashMap<>();
+			for (AbstractConnection con : outputs)
 			{
-				IImmersiveConnectable end = toIIC(con.end, worldObj);
-				if(con.cableType!=null && end!=null)
+				WireType cableType = con.cableType;
+
+				// TODO gamerforEA code start
+				if (cableType == null)
+					continue;
+				// TODO gamerforEA code end
+
+				IImmersiveConnectable end = toIIC(con.end, this.worldObj);
+				if (cableType != null && end != null)
 				{
-					int atmOut = Math.min(powerForSort,con.cableType.getTransferRate());
+					int atmOut = Math.min(powerForSort, cableType.getTransferRate());
 					int tempR = end.outputEnergy(atmOut, true, energyType);
-					if(tempR>0)
+					if (tempR > 0)
 					{
 						powerSorting.put(con, tempR);
 						sum += tempR;
@@ -255,87 +289,118 @@ public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implem
 				}
 			}
 
-			if(sum>0)
-				for(AbstractConnection con : powerSorting.keySet())
+			if (sum > 0)
+			{
+				// TODO gamerforEA code replace, old code:
+				// for (AbstractConnection con : powerSorting.keySet())
+				Map<Connection, Integer> transferedRates = ImmersiveNetHandler.INSTANCE.getTransferedRates(this.worldObj.provider.dimensionId);
+				for (Map.Entry<AbstractConnection, Integer> entry : powerSorting.entrySet())
+				// TODO gamerforEA code end
 				{
-					IImmersiveConnectable end = toIIC(con.end, worldObj);
-					if(con.cableType!=null && end!=null)
+					// TODO gamerforEA code start
+					AbstractConnection con = entry.getKey();
+					// TODO gamerforEA code end
+
+					IImmersiveConnectable end = toIIC(con.end, this.worldObj);
+					if (con.cableType != null && end != null)
 					{
-						int output = powerSorting.get(con);
+						// TODO gamerforEA code replace, old code:
+						// int output = powerSorting.get(con);
+						int output = entry.getValue();
+						// TODO gamerforEA code end
 
 						int tempR = end.outputEnergy(Math.min(output, con.cableType.getTransferRate()), true, energyType);
 						int r = tempR;
-						int maxInput = getMaxInput();
-						tempR -= (int) Math.max(0, Math.floor(tempR*con.getPreciseLossRate(tempR,maxInput)));
+						int maxInput = this.getMaxInput();
+						tempR -= (int) Math.max(0, Math.floor(tempR * con.getPreciseLossRate(tempR, maxInput)));
 						end.outputEnergy(tempR, simulate, energyType);
-						HashSet<IImmersiveConnectable> passedConnectors = new HashSet<IImmersiveConnectable>();
-						float intermediaryLoss = 0;
-						for(Connection sub : con.subConnections)
-						{
-							float length = sub.length/(float)sub.cableType.getMaxLength();
-							float baseLoss = (float)sub.cableType.getLossRatio();
-							float mod = (((maxInput-tempR)/(float)maxInput)/.25f)*.1f;
-							intermediaryLoss = MathHelper.clamp_float(intermediaryLoss+length*(baseLoss+baseLoss*mod), 0,1);
 
-							int transferredPerCon = ImmersiveNetHandler.INSTANCE.getTransferedRates(worldObj.provider.dimensionId).containsKey(sub)?ImmersiveNetHandler.INSTANCE.getTransferedRates(worldObj.provider.dimensionId).get(sub):0;
-							transferredPerCon += r;
-							if(!simulate)
+						// TODO gamerforEA code start
+						if (!simulate && con.subConnections.length > 0)
+						// TODO gamerforEA code end
+						{
+							float mod = (maxInput - tempR) / (float) maxInput / .25f * .1f;
+
+							HashSet<IImmersiveConnectable> passedConnectors = new HashSet<>();
+							float intermediaryLoss = 0;
+							for (Connection sub : con.subConnections)
 							{
-								ImmersiveNetHandler.INSTANCE.getTransferedRates(worldObj.provider.dimensionId).put(sub,transferredPerCon);
-								IImmersiveConnectable subStart = toIIC(sub.start,worldObj);
-								IImmersiveConnectable subEnd = toIIC(sub.end,worldObj);
-								if(subStart!=null && passedConnectors.add(subStart))
-									subStart.onEnergyPassthrough((int)(r-r*intermediaryLoss));
-								if(subEnd!=null && passedConnectors.add(subEnd))
-									subEnd.onEnergyPassthrough((int)(r-r*intermediaryLoss));
+								float length = sub.length / (float) sub.cableType.getMaxLength();
+								float baseLoss = (float) sub.cableType.getLossRatio();
+								intermediaryLoss = MathHelper.clamp_float(intermediaryLoss + length * (baseLoss + baseLoss * mod), 0, 1);
+
+								// TODO gamerforEA code clear:
+								// Map<Connection, Integer> transferedRates = ImmersiveNetHandler.INSTANCE.getTransferedRates(this.worldObj.provider.dimensionId);
+
+								int transferredPerCon = transferedRates.getOrDefault(sub, 0) + r;
+								if (!simulate)
+								{
+									transferedRates.put(sub, transferredPerCon);
+									IImmersiveConnectable subStart = toIIC(sub.start, this.worldObj);
+									IImmersiveConnectable subEnd = toIIC(sub.end, this.worldObj);
+									if (subStart != null && passedConnectors.add(subStart))
+										subStart.onEnergyPassthrough((int) (r - r * intermediaryLoss));
+									if (subEnd != null && passedConnectors.add(subEnd))
+										subEnd.onEnergyPassthrough((int) (r - r * intermediaryLoss));
+								}
 							}
 						}
+
 						received += r;
 						powerLeft -= r;
-						if(powerLeft<=0)
+						if (powerLeft <= 0)
 							break;
 					}
 				}
+			}
 		}
 		return received;
 	}
-
 
 	public int getMaxInput()
 	{
 		return connectorInputValues[0];
 	}
+
 	public int getMaxOutput()
 	{
 		return connectorInputValues[0];
 	}
 
+	@Override
 	@Optional.Method(modid = "IC2")
 	public boolean acceptsEnergyFrom(TileEntity emitter, ForgeDirection direction)
 	{
-		return Lib.IC2 && canConnectEnergy(direction);
+		return Lib.IC2 && this.canConnectEnergy(direction);
 	}
+
+	@Override
 	@Optional.Method(modid = "IC2")
 	public double getDemandedEnergy()
 	{
-		return ModCompatability.convertRFtoEU(getMaxInput()-energyStored, getIC2Tier());
+		return ModCompatability.convertRFtoEU(this.getMaxInput() - this.energyStored, this.getIC2Tier());
 	}
+
+	@Override
 	@Optional.Method(modid = "IC2")
 	public int getSinkTier()
 	{
-		return getIC2Tier();
+		return this.getIC2Tier();
 	}
+
 	int getIC2Tier()
 	{
-		return this.canTakeHV()?3: this.canTakeMV()?2: 1;
+		return this.canTakeHV() ? 3 : this.canTakeMV() ? 2 : 1;
 	}
+
+	@Override
 	@Optional.Method(modid = "IC2")
 	public double injectEnergy(ForgeDirection directionFrom, double amount, double voltage)
 	{
 		int rf = ModCompatability.convertEUtoRF(amount);
-		int r = Math.min(getMaxInput()-energyStored, rf);
-		energyStored+=r;
-		double eu = ModCompatability.convertRFtoEU(r, getIC2Tier());
-		return amount-eu;
+		int r = Math.min(this.getMaxInput() - this.energyStored, rf);
+		this.energyStored += r;
+		double eu = ModCompatability.convertRFtoEU(r, this.getIC2Tier());
+		return amount - eu;
 	}
 }

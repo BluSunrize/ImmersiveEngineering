@@ -19,21 +19,17 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraftforge.common.util.ForgeDirection;
-import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidContainerRegistry;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidTank;
-import net.minecraftforge.fluids.FluidTankInfo;
-import net.minecraftforge.fluids.IFluidHandler;
+import net.minecraftforge.fluids.*;
 import net.minecraftforge.oredict.OreDictionary;
 
-public class TileEntityRefinery extends TileEntityMultiblockPart implements IFluidHandler, IEnergyReceiver, ISidedInventory
+public class TileEntityRefinery extends TileEntityMultiblockPart
+		implements IFluidHandler, IEnergyReceiver, ISidedInventory
 {
 	public int facing = 2;
 	public FluidTank tank0 = new FluidTank(12000);
 	public FluidTank tank1 = new FluidTank(12000);
 	public FluidTank tank2 = new FluidTank(12000);
-	public EnergyStorage energyStorage = new EnergyStorage(32000,Math.max(256, Config.getInt("refinery_consumption")));
+	public EnergyStorage energyStorage = new EnergyStorage(32000, Math.max(256, Config.getInt("refinery_consumption")));
 	public ItemStack[] inventory = new ItemStack[6];
 	public boolean computerControlled;
 	public boolean computerOn;
@@ -41,10 +37,10 @@ public class TileEntityRefinery extends TileEntityMultiblockPart implements IFlu
 	@Override
 	public TileEntityRefinery master()
 	{
-		if(offset[0]==0&&offset[1]==0&&offset[2]==0)
+		if (this.offset[0] == 0 && this.offset[1] == 0 && this.offset[2] == 0)
 			return null;
-		TileEntity te = worldObj.getTileEntity(xCoord-offset[0], yCoord-offset[1], zCoord-offset[2]);
-		return te instanceof TileEntityRefinery?(TileEntityRefinery)te : null;
+		TileEntity te = this.worldObj.getTileEntity(this.xCoord - this.offset[0], this.yCoord - this.offset[1], this.zCoord - this.offset[2]);
+		return te instanceof TileEntityRefinery ? (TileEntityRefinery) te : null;
 	}
 
 	public static boolean _Immovable()
@@ -55,158 +51,158 @@ public class TileEntityRefinery extends TileEntityMultiblockPart implements IFlu
 	@Override
 	public ItemStack getOriginalBlock()
 	{
-		if(pos<0)
+		if (this.pos < 0)
 			return null;
-		ItemStack s = MultiblockRefinery.instance.getStructureManual()[pos%15/5][pos%5][pos/15];
-		return s!=null?s.copy():null;
+		ItemStack s = MultiblockRefinery.instance.getStructureManual()[this.pos % 15 / 5][this.pos % 5][this.pos / 15];
+		return s != null ? s.copy() : null;
 	}
+
 	@Override
 	public float[] getBlockBounds()
 	{
-		if(pos==7)
-			return new float[]{.0625f,0,.0625f, .9375f,1,.9375f};
-		else if(pos==37)
-			return new float[]{facing==4?.5f:0,0,facing==2?.5f:0, facing==5?.5f:1,1,facing==3?.5f:1};
-		else if(pos==20||pos==25)
-			return new float[]{facing==3?.1875f:0,0,facing==4?.1875f:0, facing==2?.8125f:1,1,facing==5?.8125f:1};
-		else if(pos==24||pos==29)
-			return new float[]{facing==2?.1875f:0,0,facing==5?.1875f:0, facing==3?.8125f:1,1,facing==4?.8125f:1};
-		else if((pos>=5&&pos<15&&pos!=9)||(pos>=35&&pos<45))
+		if (this.pos == 7)
+			return new float[] { .0625f, 0, .0625f, .9375f, 1, .9375f };
+		if (this.pos == 37)
+			return new float[] { this.facing == 4 ? .5f : 0, 0, this.facing == 2 ? .5f : 0, this.facing == 5 ? .5f : 1, 1, this.facing == 3 ? .5f : 1 };
+		if (this.pos == 20 || this.pos == 25)
+			return new float[] { this.facing == 3 ? .1875f : 0, 0, this.facing == 4 ? .1875f : 0, this.facing == 2 ? .8125f : 1, 1, this.facing == 5 ? .8125f : 1 };
+		if (this.pos == 24 || this.pos == 29)
+			return new float[] { this.facing == 2 ? .1875f : 0, 0, this.facing == 5 ? .1875f : 0, this.facing == 3 ? .8125f : 1, 1, this.facing == 4 ? .8125f : 1 };
+		if (this.pos >= 5 && this.pos < 15 && this.pos != 9 || this.pos >= 35 && this.pos < 45)
 		{
-			float minY= pos/5>1?0:.375f;
-			float maxY=1;
-			float minX= facing==3?.4375f: facing==4?.6875f: 0;
-			float maxX= facing==2?.5625f: facing==5?.3125f: 1;
-			float minZ= facing==4?.4375f: facing==2?.6875f: 0;
-			float maxZ= facing==5?.5625f: facing==3?.3125f: 1;
-			if(pos%5==4)
+			float minY = this.pos / 5 > 1 ? 0 : .375f;
+			float maxY = 1;
+			float minX = this.facing == 3 ? .4375f : this.facing == 4 ? .6875f : 0;
+			float maxX = this.facing == 2 ? .5625f : this.facing == 5 ? .3125f : 1;
+			float minZ = this.facing == 4 ? .4375f : this.facing == 2 ? .6875f : 0;
+			float maxZ = this.facing == 5 ? .5625f : this.facing == 3 ? .3125f : 1;
+			if (this.pos % 5 == 4)
 			{
-				minX+=facing==3?-.4375f: facing==2?.4375f: 0;
-				maxX+=facing==3?-.4375f: facing==2?.4375f: 0;
-				minZ+=facing==4?-.4375f: facing==5?.4375f: 0;
-				maxZ+=facing==4?-.4375f: facing==5?.4375f: 0;
+				minX += this.facing == 3 ? -.4375f : this.facing == 2 ? .4375f : 0;
+				maxX += this.facing == 3 ? -.4375f : this.facing == 2 ? .4375f : 0;
+				minZ += this.facing == 4 ? -.4375f : this.facing == 5 ? .4375f : 0;
+				maxZ += this.facing == 4 ? -.4375f : this.facing == 5 ? .4375f : 0;
 			}
-			if(pos/15==2)
+			if (this.pos / 15 == 2)
 			{
-				minX+=facing==4?-.6875f: facing==5?.6875f: 0;
-				maxX+=facing==4?-.6875f: facing==5?.6875f: 0;
-				minZ+=facing==3?.6875f: facing==2?-.6875f: 0;
-				maxZ+=facing==3?.6875f: facing==2?-.6875f: 0;
+				minX += this.facing == 4 ? -.6875f : this.facing == 5 ? .6875f : 0;
+				maxX += this.facing == 4 ? -.6875f : this.facing == 5 ? .6875f : 0;
+				minZ += this.facing == 3 ? .6875f : this.facing == 2 ? -.6875f : 0;
+				maxZ += this.facing == 3 ? .6875f : this.facing == 2 ? -.6875f : 0;
 			}
-			if(pos%5!=0&&pos%5!=4)
+			if (this.pos % 5 != 0 && this.pos % 5 != 4)
 			{
-				minX = facing==2||facing==3?0:minX;
-				maxX = facing==2||facing==3?1:maxX;
-				minZ = facing==4||facing==5?0:minZ;
-				maxZ = facing==4||facing==5?1:maxZ;
+				minX = this.facing == 2 || this.facing == 3 ? 0 : minX;
+				maxX = this.facing == 2 || this.facing == 3 ? 1 : maxX;
+				minZ = this.facing == 4 || this.facing == 5 ? 0 : minZ;
+				maxZ = this.facing == 4 || this.facing == 5 ? 1 : maxZ;
 			}
-			return new float[]{minX,minY,minZ, maxX,maxY,maxZ};
+			return new float[] { minX, minY, minZ, maxX, maxY, maxZ };
 		}
-		else if(pos==0||pos==1||pos==3 || pos==30||pos==31||pos==33||pos==34)
-			return new float[]{0,0,0,1,.5f,1};
-		else
-			return new float[]{0,0,0,1,1,1};
+		if (this.pos == 0 || this.pos == 1 || this.pos == 3 || this.pos == 30 || this.pos == 31 || this.pos == 33 || this.pos == 34)
+			return new float[] { 0, 0, 0, 1, .5f, 1 };
+		return new float[] { 0, 0, 0, 1, 1, 1 };
 	}
 
 	@Override
 	public void updateEntity()
 	{
-		if(!formed || pos!=17)
+		if (!this.formed || this.pos != 17)
 			return;
 
-		if(!worldObj.isRemote)
+		if (!this.worldObj.isRemote)
 		{
 			boolean update = false;
-			int prevAmount = tank2.getFluidAmount();
+			int prevAmount = this.tank2.getFluidAmount();
 			boolean enabled;
-			if (computerControlled)
-				enabled = computerOn;
+			if (this.computerControlled)
+				enabled = this.computerOn;
 			else
-				enabled = !worldObj.isBlockIndirectlyGettingPowered(xCoord+(facing==4?-1:facing==5?1:facing==2?-2:2),yCoord+1,zCoord+(facing==2?-1:facing==3?1:facing==4?2:-2));
+				enabled = !this.worldObj.isBlockIndirectlyGettingPowered(this.xCoord + (this.facing == 4 ? -1 : this.facing == 5 ? 1 : this.facing == 2 ? -2 : 2), this.yCoord + 1, this.zCoord + (this.facing == 2 ? -1 : this.facing == 3 ? 1 : this.facing == 4 ? 2 : -2));
 			if (enabled)
 			{
-				RefineryRecipe recipe = getRecipe(true);
-				if(recipe!=null)
+				RefineryRecipe recipe = this.getRecipe(true);
+				if (recipe != null)
 				{
 					int consumed = Config.getInt("refinery_consumption");
-					if(energyStorage.extractEnergy(consumed, true)==consumed && tank2.fill(recipe.output.copy(), false)==recipe.output.amount)
+					if (this.energyStorage.extractEnergy(consumed, true) == consumed && this.tank2.fill(recipe.output.copy(), false) == recipe.output.amount)
 					{
-						int drain0 = tank0.getFluid().isFluidEqual(recipe.input0)?recipe.input0.amount: recipe.input1.amount;
-						int drain1 = tank0.getFluid().isFluidEqual(recipe.input0)?recipe.input1.amount: recipe.input0.amount;
-						if(tank0.getFluidAmount()>=drain0 && tank1.getFluidAmount()>=drain1)
+						int drain0 = this.tank0.getFluid().isFluidEqual(recipe.input0) ? recipe.input0.amount : recipe.input1.amount;
+						int drain1 = this.tank0.getFluid().isFluidEqual(recipe.input0) ? recipe.input1.amount : recipe.input0.amount;
+						if (this.tank0.getFluidAmount() >= drain0 && this.tank1.getFluidAmount() >= drain1)
 						{
-							energyStorage.extractEnergy(consumed, false);
-							tank0.drain(drain0, true);
-							tank1.drain(drain1, true);
-							tank2.fill(recipe.output.copy(), true);
+							this.energyStorage.extractEnergy(consumed, false);
+							this.tank0.drain(drain0, true);
+							this.tank1.drain(drain1, true);
+							this.tank2.fill(recipe.output.copy(), true);
 							update = true;
 						}
 					}
 				}
 			}
-			if(tank2.getFluidAmount()>0&&(inventory[5]==null||inventory[5].stackSize<inventory[5].getMaxStackSize()))
+			if (this.tank2.getFluidAmount() > 0 && (this.inventory[5] == null || this.inventory[5].stackSize < this.inventory[5].getMaxStackSize()))
 			{
-				ItemStack filledContainer = Utils.fillFluidContainer(tank2, inventory[4], inventory[5]);
-				if(filledContainer!=null)
+				ItemStack filledContainer = Utils.fillFluidContainer(this.tank2, this.inventory[4], this.inventory[5]);
+				if (filledContainer != null)
 				{
-					if(inventory[5]!=null && OreDictionary.itemMatches(inventory[5], filledContainer, true))
-						inventory[5].stackSize+=filledContainer.stackSize;
-					else if(inventory[5]==null)
-						inventory[5] = filledContainer.copy();
+					if (this.inventory[5] != null && OreDictionary.itemMatches(this.inventory[5], filledContainer, true))
+						this.inventory[5].stackSize += filledContainer.stackSize;
+					else if (this.inventory[5] == null)
+						this.inventory[5] = filledContainer.copy();
 					this.decrStackSize(4, filledContainer.stackSize);
 					update = true;
 				}
-				if(tank2.getFluidAmount()>0)
+				if (this.tank2.getFluidAmount() > 0)
 				{
-					ForgeDirection f = ForgeDirection.getOrientation(facing);
-					int out = Math.min(144,tank2.getFluidAmount());
-					TileEntity te = Utils.getExistingTileEntity(worldObj, xCoord+f.offsetX*2, yCoord, zCoord+f.offsetZ*2);
-					if(te instanceof IFluidHandler && ((IFluidHandler) te).canFill(f.getOpposite(), tank2.getFluid().getFluid()))
+					ForgeDirection f = ForgeDirection.getOrientation(this.facing);
+					int out = Math.min(144, this.tank2.getFluidAmount());
+					TileEntity te = Utils.getExistingTileEntity(this.worldObj, this.xCoord + f.offsetX * 2, this.yCoord, this.zCoord + f.offsetZ * 2);
+					if (te instanceof IFluidHandler && ((IFluidHandler) te).canFill(f.getOpposite(), this.tank2.getFluid().getFluid()))
 					{
-						int accepted = ((IFluidHandler)te).fill(f.getOpposite(), new FluidStack(tank2.getFluid().getFluid(),out), false);
+						int accepted = ((IFluidHandler) te).fill(f.getOpposite(), new FluidStack(this.tank2.getFluid().getFluid(), out), false);
 						FluidStack drained = this.tank2.drain(accepted, true);
-						((IFluidHandler)te).fill(f.getOpposite(), drained, true);
+						((IFluidHandler) te).fill(f.getOpposite(), drained, true);
 					}
 				}
 			}
-			if (tank2.getFluidAmount()!=prevAmount)
+			if (this.tank2.getFluidAmount() != prevAmount)
 				update = true;
 
-			ItemStack emptyContainer = Utils.drainFluidContainer(tank0, inventory[0]);
-			if(emptyContainer!=null)
+			ItemStack emptyContainer = Utils.drainFluidContainer(this.tank0, this.inventory[0]);
+			if (emptyContainer != null)
 			{
-				if(inventory[1]!=null && OreDictionary.itemMatches(inventory[1], emptyContainer, true))
-					inventory[1].stackSize+=emptyContainer.stackSize;
-				else if(inventory[1]==null)
-					inventory[1] = emptyContainer.copy();
+				if (this.inventory[1] != null && OreDictionary.itemMatches(this.inventory[1], emptyContainer, true))
+					this.inventory[1].stackSize += emptyContainer.stackSize;
+				else if (this.inventory[1] == null)
+					this.inventory[1] = emptyContainer.copy();
 				this.decrStackSize(0, emptyContainer.stackSize);
 				update = true;
 			}
-			emptyContainer = Utils.drainFluidContainer(tank1, inventory[2]);
-			if(emptyContainer!=null)
+			emptyContainer = Utils.drainFluidContainer(this.tank1, this.inventory[2]);
+			if (emptyContainer != null)
 			{
-				if(inventory[3]!=null && OreDictionary.itemMatches(inventory[3], emptyContainer, true))
-					inventory[3].stackSize+=emptyContainer.stackSize;
-				else if(inventory[3]==null)
-					inventory[3] = emptyContainer.copy();
+				if (this.inventory[3] != null && OreDictionary.itemMatches(this.inventory[3], emptyContainer, true))
+					this.inventory[3].stackSize += emptyContainer.stackSize;
+				else if (this.inventory[3] == null)
+					this.inventory[3] = emptyContainer.copy();
 				this.decrStackSize(2, emptyContainer.stackSize);
 				update = true;
 			}
 
-			if(update)
+			if (update)
 			{
 				this.markDirty();
-				worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+				this.worldObj.markBlockForUpdate(this.xCoord, this.yCoord, this.zCoord);
 			}
 		}
 	}
 
 	public RefineryRecipe getRecipe(boolean checkCapacity)
 	{
-		RefineryRecipe recipe = DieselHandler.findRefineryRecipe(tank0.getFluid(), tank1.getFluid());
-		if(recipe==null)
+		RefineryRecipe recipe = DieselHandler.findRefineryRecipe(this.tank0.getFluid(), this.tank1.getFluid());
+		if (recipe == null)
 			return null;
-		if(tank2.getFluid()==null || (tank2.getFluid().isFluidEqual(recipe.output) && (!checkCapacity||tank2.getFluidAmount()+recipe.output.amount<=tank2.getCapacity())))
+		if (this.tank2.getFluid() == null || this.tank2.getFluid().isFluidEqual(recipe.output) && (!checkCapacity || this.tank2.getFluidAmount() + recipe.output.amount <= this.tank2.getCapacity()))
 			return recipe;
 		return null;
 	}
@@ -215,155 +211,162 @@ public class TileEntityRefinery extends TileEntityMultiblockPart implements IFlu
 	public void readCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
 		super.readCustomNBT(nbt, descPacket);
-		facing = nbt.getInteger("facing");
-		tank0.readFromNBT(nbt.getCompoundTag("tank0"));
-		tank1.readFromNBT(nbt.getCompoundTag("tank1"));
-		tank2.readFromNBT(nbt.getCompoundTag("tank2"));
-		energyStorage.readFromNBT(nbt);
-		if(!descPacket)
+		this.facing = nbt.getInteger("facing");
+		this.tank0.readFromNBT(nbt.getCompoundTag("tank0"));
+		this.tank1.readFromNBT(nbt.getCompoundTag("tank1"));
+		this.tank2.readFromNBT(nbt.getCompoundTag("tank2"));
+		this.energyStorage.readFromNBT(nbt);
+		if (!descPacket)
 		{
-			inventory = Utils.readInventory(nbt.getTagList("inventory", 10), 6);
+			this.inventory = Utils.readInventory(nbt.getTagList("inventory", 10), 6);
 		}
 	}
+
 	@Override
 	public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
 		super.writeCustomNBT(nbt, descPacket);
-		nbt.setInteger("facing", facing);
-		NBTTagCompound tankTag = tank0.writeToNBT(new NBTTagCompound());
+		nbt.setInteger("facing", this.facing);
+		NBTTagCompound tankTag = this.tank0.writeToNBT(new NBTTagCompound());
 		nbt.setTag("tank0", tankTag);
-		tankTag = tank1.writeToNBT(new NBTTagCompound());
+		tankTag = this.tank1.writeToNBT(new NBTTagCompound());
 		nbt.setTag("tank1", tankTag);
-		tankTag = tank2.writeToNBT(new NBTTagCompound());
+		tankTag = this.tank2.writeToNBT(new NBTTagCompound());
 		nbt.setTag("tank2", tankTag);
-		energyStorage.writeToNBT(nbt);
-		if(!descPacket)
+		this.energyStorage.writeToNBT(nbt);
+		if (!descPacket)
 		{
-			nbt.setTag("inventory", Utils.writeInventory(inventory));
+			nbt.setTag("inventory", Utils.writeInventory(this.inventory));
 		}
 	}
-
-
 
 	@Override
 	public int fill(ForgeDirection from, FluidStack resource, boolean doFill)
 	{
-		if(!formed)
+		if (!this.formed)
 			return 0;
-		if(master()!=null)
+		TileEntityRefinery master = this.master();
+		if (master != null)
 		{
-			if(pos!=15&&pos!=19)
+			if (this.pos != 15 && this.pos != 19)
 				return 0;
-			return master().fill(from,resource,doFill);
+			return master.fill(from, resource, doFill);
 		}
-		else if(resource!=null)
+		if (resource != null)
 		{
 			int fill = 0;
-			if(resource.isFluidEqual(tank0.getFluid()))
-				fill = tank0.fill(resource, doFill);
-			else if(resource.isFluidEqual(tank1.getFluid()))
-				fill = tank1.fill(resource, doFill);
-			else if(tank0.getFluidAmount()<=0 && tank1.getFluidAmount()<=0)
-				fill = (DieselHandler.findIncompleteRefineryRecipe(resource, null)!=null?tank0.fill(resource, doFill):0);
-			else 
+			if (resource.isFluidEqual(this.tank0.getFluid()))
+				fill = this.tank0.fill(resource, doFill);
+			else if (resource.isFluidEqual(this.tank1.getFluid()))
+				fill = this.tank1.fill(resource, doFill);
+			else if (this.tank0.getFluidAmount() <= 0 && this.tank1.getFluidAmount() <= 0)
+				fill = DieselHandler.findIncompleteRefineryRecipe(resource, null) != null ? this.tank0.fill(resource, doFill) : 0;
+			else
 			{
-				if(tank0.getFluidAmount()>0)
-					fill = (DieselHandler.findIncompleteRefineryRecipe(resource, tank0.getFluid())!=null?tank1.fill(resource, doFill):0);
-				else if(tank1.getFluidAmount()>0)
-					fill = (DieselHandler.findIncompleteRefineryRecipe(resource, tank1.getFluid())!=null?tank0.fill(resource, doFill):0);
+				if (this.tank0.getFluidAmount() > 0)
+					fill = DieselHandler.findIncompleteRefineryRecipe(resource, this.tank0.getFluid()) != null ? this.tank1.fill(resource, doFill) : 0;
+				else if (this.tank1.getFluidAmount() > 0)
+					fill = DieselHandler.findIncompleteRefineryRecipe(resource, this.tank1.getFluid()) != null ? this.tank0.fill(resource, doFill) : 0;
 			}
-			markDirty();
-			worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+			this.markDirty();
+			this.worldObj.markBlockForUpdate(this.xCoord, this.yCoord, this.zCoord);
 			return fill;
 		}
 		return 0;
 	}
+
 	@Override
 	public FluidStack drain(ForgeDirection from, FluidStack resource, boolean doDrain)
 	{
-		if(!formed)
+		if (!this.formed)
 			return null;
-		if(master()!=null)
+		TileEntityRefinery master = this.master();
+		if (master != null)
 		{
-			if(pos!=2)
+			if (this.pos != 2)
 				return null;
-			return master().drain(from,resource,doDrain);
+			return master.drain(from, resource, doDrain);
 		}
-		else if(resource!=null)
-			return drain(from, resource.amount, doDrain);
+		if (resource != null)
+			return this.drain(from, resource.amount, doDrain);
 		return null;
 	}
+
 	@Override
 	public FluidStack drain(ForgeDirection from, int maxDrain, boolean doDrain)
 	{
-		if(!formed)
+		if (!this.formed)
 			return null;
-		if(master()!=null)
+		TileEntityRefinery master = this.master();
+		if (master != null)
 		{
-			if(pos!=2)
+			if (this.pos != 2)
 				return null;
-			return master().drain(from,maxDrain,doDrain);
+			return master.drain(from, maxDrain, doDrain);
 		}
-		else
-		{
-			FluidStack drain = tank2.drain(maxDrain, doDrain);
-			markDirty();
-			worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
-			return drain;
-		}
+		FluidStack drain = this.tank2.drain(maxDrain, doDrain);
+		this.markDirty();
+		this.worldObj.markBlockForUpdate(this.xCoord, this.yCoord, this.zCoord);
+		return drain;
 	}
+
 	@Override
 	public boolean canFill(ForgeDirection from, Fluid fluid)
 	{
-		if(!formed)
+		if (!this.formed)
 			return false;
-		return pos==15||pos==19;
+		return this.pos == 15 || this.pos == 19;
 	}
+
 	@Override
 	public boolean canDrain(ForgeDirection from, Fluid fluid)
 	{
-		if(!formed)
+		if (!this.formed)
 			return false;
-		return pos==2;
+		return this.pos == 2;
 	}
+
 	@Override
 	public FluidTankInfo[] getTankInfo(ForgeDirection from)
 	{
-		if(from.ordinal()<=1)
+		if (from.ordinal() <= 1)
 			return new FluidTankInfo[0];
-		switch(pos)
+		switch (this.pos)
 		{
-		case 2:
-			return new FluidTankInfo[]{(master()!=null)?master().tank2.getInfo():tank2.getInfo()};
-		case 15:
-		case 19:
-			TileEntityRefinery master = master();
-			if(master!=null)
-				return new FluidTankInfo[]{master.tank0.getInfo(), master.tank1.getInfo()};
-			return new FluidTankInfo[]{tank0.getInfo(), tank1.getInfo()};
-		default:
-			return new FluidTankInfo[0];
+			case 2:
+				TileEntityRefinery master = this.master();
+				return new FluidTankInfo[] { master != null ? master.tank2.getInfo() : this.tank2.getInfo() };
+			case 15:
+			case 19:
+				master = this.master();
+				if (master != null)
+					return new FluidTankInfo[] { master.tank0.getInfo(), master.tank1.getInfo() };
+				return new FluidTankInfo[] { this.tank0.getInfo(), this.tank1.getInfo() };
+			default:
+				return new FluidTankInfo[0];
 		}
 	}
 
 	@SideOnly(Side.CLIENT)
 	private AxisAlignedBB renderAABB;
+
 	@Override
 	@SideOnly(Side.CLIENT)
 	public AxisAlignedBB getRenderBoundingBox()
 	{
-		if(renderAABB==null)
-			if(pos==17)
-				renderAABB = AxisAlignedBB.getBoundingBox(xCoord-(facing==2||facing==3?2:1),yCoord,zCoord-(facing==4||facing==5?2:1), xCoord+(facing==2||facing==3?3:2),yCoord+3,zCoord+(facing==4||facing==5?3:2));
+		if (this.renderAABB == null)
+			if (this.pos == 17)
+				this.renderAABB = AxisAlignedBB.getBoundingBox(this.xCoord - (this.facing == 2 || this.facing == 3 ? 2 : 1), this.yCoord, this.zCoord - (this.facing == 4 || this.facing == 5 ? 2 : 1), this.xCoord + (this.facing == 2 || this.facing == 3 ? 3 : 2), this.yCoord + 3, this.zCoord + (this.facing == 4 || this.facing == 5 ? 3 : 2));
 			else
-				renderAABB = AxisAlignedBB.getBoundingBox(xCoord,yCoord,zCoord, xCoord,yCoord,zCoord);
-		return renderAABB;
+				this.renderAABB = AxisAlignedBB.getBoundingBox(this.xCoord, this.yCoord, this.zCoord, this.xCoord, this.yCoord, this.zCoord);
+		return this.renderAABB;
 	}
+
 	@Override
 	@SideOnly(Side.CLIENT)
 	public double getMaxRenderDistanceSquared()
 	{
-		return super.getMaxRenderDistanceSquared()*Config.getDouble("increasedTileRenderdistance");
+		return super.getMaxRenderDistanceSquared() * Config.getDouble("increasedTileRenderdistance");
 	}
 
 	@Override
@@ -371,49 +374,49 @@ public class TileEntityRefinery extends TileEntityMultiblockPart implements IFlu
 	{
 		super.invalidate();
 
-		if(formed && !worldObj.isRemote)
+		if (this.formed && !this.worldObj.isRemote)
 		{
-			int f = facing;
-			int il = pos/15;
-			int ih = (pos%15/5)-1;
-			int iw = (pos%5)-2;
-			int startX = xCoord-(f==4?il: f==5?-il: f==2?-iw: iw);
-			int startY = yCoord-ih;
-			int startZ = zCoord-(f==2?il: f==3?-il: f==5?-iw: iw);
-			for(int l=0;l<3;l++)
-				for(int w=-2;w<=2;w++)
-					for(int h=-1;h<=1;h++)
+			int f = this.facing;
+			int il = this.pos / 15;
+			int ih = this.pos % 15 / 5 - 1;
+			int iw = this.pos % 5 - 2;
+			int startX = this.xCoord - (f == 4 ? il : f == 5 ? -il : f == 2 ? -iw : iw);
+			int startY = this.yCoord - ih;
+			int startZ = this.zCoord - (f == 2 ? il : f == 3 ? -il : f == 5 ? -iw : iw);
+			for (int l = 0; l < 3; l++)
+			{
+				for (int w = -2; w <= 2; w++)
+				{
+					for (int h = -1; h <= 1; h++)
 					{
-						if(w==0&&(h==1||(h==0&&l==1)))
+						if (w == 0 && (h == 1 || h == 0 && l == 1))
 							continue;
-						int xx = (f==4?l: f==5?-l: f==2?-w : w);
+						int xx = f == 4 ? l : f == 5 ? -l : f == 2 ? -w : w;
 						int yy = h;
-						int zz = (f==2?l: f==3?-l: f==5?-w : w);
-
-
+						int zz = f == 2 ? l : f == 3 ? -l : f == 5 ? -w : w;
 
 						ItemStack s = null;
-						TileEntity te = worldObj.getTileEntity(startX+xx,startY+yy,startZ+zz);
-						if(te instanceof TileEntityRefinery)
+						TileEntity te = this.worldObj.getTileEntity(startX + xx, startY + yy, startZ + zz);
+						if (te instanceof TileEntityRefinery)
 						{
-							s = ((TileEntityRefinery)te).getOriginalBlock();
-							((TileEntityRefinery)te).formed=false;
+							s = ((TileEntityRefinery) te).getOriginalBlock();
+							((TileEntityRefinery) te).formed = false;
 						}
-						if(startX+xx==xCoord && startY+yy==yCoord && startZ+zz==zCoord)
+						if (startX + xx == this.xCoord && startY + yy == this.yCoord && startZ + zz == this.zCoord)
 							s = this.getOriginalBlock();
-						if(s!=null && Block.getBlockFromItem(s.getItem())!=null)
+						if (s != null && Block.getBlockFromItem(s.getItem()) != null)
 						{
-							if(startX+xx==xCoord && startY+yy==yCoord && startZ+zz==zCoord)
-								worldObj.spawnEntityInWorld(new EntityItem(worldObj, xCoord+.5,yCoord+.5,zCoord+.5, s));
+							if (startX + xx == this.xCoord && startY + yy == this.yCoord && startZ + zz == this.zCoord)
+								this.worldObj.spawnEntityInWorld(new EntityItem(this.worldObj, this.xCoord + .5, this.yCoord + .5, this.zCoord + .5, s));
 							else
 							{
-								if(Block.getBlockFromItem(s.getItem())==IEContent.blockMetalMultiblocks)
-									worldObj.setBlockToAir(startX+xx,startY+yy,startZ+zz);
-								worldObj.setBlock(startX+xx,startY+yy,startZ+zz, Block.getBlockFromItem(s.getItem()), s.getItemDamage(), 0x3);
+								if (Block.getBlockFromItem(s.getItem()) == IEContent.blockMetalMultiblocks)
+									this.worldObj.setBlockToAir(startX + xx, startY + yy, startZ + zz);
+								this.worldObj.setBlock(startX + xx, startY + yy, startZ + zz, Block.getBlockFromItem(s.getItem()), s.getItemDamage(), 0x3);
 							}
 						}
-						//						
-						//						
+						//
+						//
 						//						if((startX+xx!=xCoord) || (startY+yy!=yCoord) || (startZ+zz!=zCoord))
 						//						{
 						//							ItemStack s = null;
@@ -430,184 +433,220 @@ public class TileEntityRefinery extends TileEntityMultiblockPart implements IFlu
 						//							}
 						//						}
 					}
+				}
+			}
 		}
 	}
 
 	@Override
 	public boolean canConnectEnergy(ForgeDirection from)
 	{
-		return formed && pos==37 && ForgeDirection.getOrientation(facing).getOpposite().equals(from);
+		return this.formed && this.pos == 37 && ForgeDirection.getOrientation(this.facing).getOpposite().equals(from);
 	}
+
 	@Override
 	public int receiveEnergy(ForgeDirection from, int maxReceive, boolean simulate)
 	{
-		if(formed && pos==37 && master()!=null && ForgeDirection.getOrientation(facing).getOpposite().equals(from))
+		if (this.formed && this.pos == 37 && ForgeDirection.getOrientation(this.facing).getOpposite().equals(from))
 		{
-			TileEntityRefinery master = master();
+			TileEntityRefinery master = this.master();
+			if (master == null)
+				return 0;
+
 			int rec = master.energyStorage.receiveEnergy(maxReceive, simulate);
-			if(rec>0)
+
+			// TODO gamerforEA code start
+			if (rec > 0)
+				// TODO gamerforEA code end
 				master.markDirty();
-			if(rec>0)
-				worldObj.markBlockForUpdate(master().xCoord, master().yCoord, master().zCoord);
+
+			if (rec > 0)
+				this.worldObj.markBlockForUpdate(this.master().xCoord, this.master().yCoord, this.master().zCoord);
 			return rec;
 		}
 		return 0;
 	}
+
 	@Override
 	public int getEnergyStored(ForgeDirection from)
 	{
-		if(this.master()!=null)
-			return this.master().energyStorage.getEnergyStored();
-		return energyStorage.getEnergyStored();
+		TileEntityRefinery master = this.master();
+		if (master != null)
+			return master.energyStorage.getEnergyStored();
+		return this.energyStorage.getEnergyStored();
 	}
+
 	@Override
 	public int getMaxEnergyStored(ForgeDirection from)
 	{
-		if(this.master()!=null)
-			return this.master().energyStorage.getMaxEnergyStored();
-		return energyStorage.getMaxEnergyStored();
+		TileEntityRefinery master = this.master();
+		if (master != null)
+			return master.energyStorage.getMaxEnergyStored();
+		return this.energyStorage.getMaxEnergyStored();
 	}
 
 	@Override
 	public int getSizeInventory()
 	{
-		if(!formed)
+		if (!this.formed)
 			return 0;
-		return inventory.length;
+		return this.inventory.length;
 	}
+
 	@Override
 	public ItemStack getStackInSlot(int slot)
 	{
-		if(!formed)
+		if (!this.formed)
 			return null;
-		if(master()!=null)
-			return master().getStackInSlot(slot);
-		if(slot<inventory.length)
-			return inventory[slot];
+		TileEntityRefinery master = this.master();
+		if (master != null)
+			return master.getStackInSlot(slot);
+		if (slot < this.inventory.length)
+			return this.inventory[slot];
 		return null;
 	}
+
 	@Override
 	public ItemStack decrStackSize(int slot, int amount)
 	{
-		if(!formed)
+		if (!this.formed)
 			return null;
-		if(master()!=null)
-			return master().decrStackSize(slot,amount);
-		ItemStack stack = getStackInSlot(slot);
-		if(stack != null)
-			if(stack.stackSize <= amount)
-				setInventorySlotContents(slot, null);
+		TileEntityRefinery master = this.master();
+		if (master != null)
+			return master.decrStackSize(slot, amount);
+		ItemStack stack = this.getStackInSlot(slot);
+		if (stack != null)
+			if (stack.stackSize <= amount)
+				this.setInventorySlotContents(slot, null);
 			else
 			{
 				stack = stack.splitStack(amount);
-				if(stack.stackSize == 0)
-					setInventorySlotContents(slot, null);
+				if (stack.stackSize == 0)
+					this.setInventorySlotContents(slot, null);
 			}
 		return stack;
 	}
+
 	@Override
 	public ItemStack getStackInSlotOnClosing(int slot)
 	{
-		if(!formed)
+		if (!this.formed)
 			return null;
-		if(master()!=null)
-			return master().getStackInSlotOnClosing(slot);
-		ItemStack stack = getStackInSlot(slot);
+		TileEntityRefinery master = this.master();
+		if (master != null)
+			return master.getStackInSlotOnClosing(slot);
+		ItemStack stack = this.getStackInSlot(slot);
 		if (stack != null)
-			setInventorySlotContents(slot, null);
+			this.setInventorySlotContents(slot, null);
 		return stack;
 	}
+
 	@Override
 	public void setInventorySlotContents(int slot, ItemStack stack)
 	{
-		if(!formed)
+		if (!this.formed)
 			return;
-		if(master()!=null)
+		TileEntityRefinery master = this.master();
+		if (master != null)
 		{
-			master().setInventorySlotContents(slot,stack);
+			master.setInventorySlotContents(slot, stack);
 			return;
 		}
-		inventory[slot] = stack;
-		if (stack != null && stack.stackSize > getInventoryStackLimit())
-			stack.stackSize = getInventoryStackLimit();
+		this.inventory[slot] = stack;
+		if (stack != null && stack.stackSize > this.getInventoryStackLimit())
+			stack.stackSize = this.getInventoryStackLimit();
 	}
+
 	@Override
 	public String getInventoryName()
 	{
 		return "IERefinery";
 	}
+
 	@Override
 	public boolean hasCustomInventoryName()
 	{
 		return false;
 	}
+
 	@Override
 	public int getInventoryStackLimit()
 	{
 		return 64;
 	}
+
 	@Override
 	public boolean isUseableByPlayer(EntityPlayer player)
 	{
-		return worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this?false:formed&&player.getDistanceSq(xCoord+.5D,yCoord+.5D,zCoord+.5D)<=64;
+		return this.worldObj.getTileEntity(this.xCoord, this.yCoord, this.zCoord) == this && this.formed && player.getDistanceSq(this.xCoord + .5D, this.yCoord + .5D, this.zCoord + .5D) <= 64;
 	}
+
 	@Override
 	public void openInventory()
 	{
 	}
+
 	@Override
 	public void closeInventory()
 	{
 	}
+
 	@Override
 	public boolean isItemValidForSlot(int slot, ItemStack stack)
 	{
-		if(!formed)
+		if (!this.formed)
 			return false;
-		if(master()!=null)
-			return master().isItemValidForSlot(slot,stack);
-		if(slot==1||slot==3||slot==5)
+		TileEntityRefinery master = this.master();
+		if (master != null)
+			return master.isItemValidForSlot(slot, stack);
+		if (slot == 1 || slot == 3 || slot == 5)
 			return false;
-		if(slot==4)
-			return (tank2.getFluidAmount()<=0?FluidContainerRegistry.isEmptyContainer(stack): FluidContainerRegistry.fillFluidContainer(tank2.getFluid(), Utils.copyStackWithAmount(stack,1))!=null);
+		if (slot == 4)
+			return this.tank2.getFluidAmount() <= 0 ? FluidContainerRegistry.isEmptyContainer(stack) : FluidContainerRegistry.fillFluidContainer(this.tank2.getFluid(), Utils.copyStackWithAmount(stack, 1)) != null;
 		FluidStack fs = FluidContainerRegistry.getFluidForFilledItem(stack);
-		if(fs==null)
+		if (fs == null)
 			return false;
 		RefineryRecipe partialRecipe = DieselHandler.findIncompleteRefineryRecipe(fs, null);
-		if(partialRecipe==null)
+		if (partialRecipe == null)
 			return false;
-		if(slot==0)
-			return (tank0.getFluidAmount()<=0||fs.isFluidEqual(tank0.getFluid())) && (tank1.getFluidAmount()<=0||DieselHandler.findIncompleteRefineryRecipe(fs, tank1.getFluid())!=null);
-		if(slot==2)
-			return (tank1.getFluidAmount()<=0||fs.isFluidEqual(tank1.getFluid())) && (tank0.getFluidAmount()<=0||DieselHandler.findIncompleteRefineryRecipe(fs, tank0.getFluid())!=null);
+		if (slot == 0)
+			return (this.tank0.getFluidAmount() <= 0 || fs.isFluidEqual(this.tank0.getFluid())) && (this.tank1.getFluidAmount() <= 0 || DieselHandler.findIncompleteRefineryRecipe(fs, this.tank1.getFluid()) != null);
+		if (slot == 2)
+			return (this.tank1.getFluidAmount() <= 0 || fs.isFluidEqual(this.tank1.getFluid())) && (this.tank0.getFluidAmount() <= 0 || DieselHandler.findIncompleteRefineryRecipe(fs, this.tank0.getFluid()) != null);
 		return false;
 	}
+
 	@Override
 	public int[] getAccessibleSlotsFromSide(int side)
 	{
-		if(!formed)
+		if (!this.formed)
 			return new int[0];
-		if(master()!=null)
-			return master().getAccessibleSlotsFromSide(side);
-		return new int[]{0,1,2,3,4,5};
+		TileEntityRefinery master = this.master();
+		if (master != null)
+			return master.getAccessibleSlotsFromSide(side);
+		return new int[] { 0, 1, 2, 3, 4, 5 };
 	}
+
 	@Override
 	public boolean canInsertItem(int slot, ItemStack stack, int side)
 	{
-		if(!formed)
+		if (!this.formed)
 			return false;
-		if(master()!=null)
-			return master().canInsertItem(slot,stack,side);
-		return isItemValidForSlot(slot,stack);
+		TileEntityRefinery master = this.master();
+		if (master != null)
+			return master.canInsertItem(slot, stack, side);
+		return this.isItemValidForSlot(slot, stack);
 	}
+
 	@Override
 	public boolean canExtractItem(int slot, ItemStack stack, int side)
 	{
-		if(!formed)
+		if (!this.formed)
 			return false;
-		if(master()!=null)
-			return master().canExtractItem(slot,stack,side);
-		return slot==1||slot==3||slot==5;
+		TileEntityRefinery master = this.master();
+		if (master != null)
+			return master.canExtractItem(slot, stack, side);
+		return slot == 1 || slot == 3 || slot == 5;
 	}
 
 }

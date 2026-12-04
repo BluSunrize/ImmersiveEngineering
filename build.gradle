@@ -17,9 +17,13 @@ buildscript {
 
 apply plugin: 'forge'
 
-version = "0.7.7"
+version = "0.7.8"
+def serverBuild = project.findProperty('distribution') == 'server'
+if (project.hasProperty('distribution') && !(project.property('distribution') in ['client', 'server']))
+    throw new GradleException('distribution must be client or server')
 group= "blusunrize"
 archivesBaseName = "ImmersiveEngineering"
+jar.archiveName = "ImmersiveEngineering-v${version}-${serverBuild ? 'server' : 'client'}.jar"
 
 apply plugin: 'java'
 sourceCompatibility = 1.8
@@ -29,6 +33,8 @@ targetCompatibility = 1.8
 minecraft {
     version = "1.7.10-10.13.4.1614-1.7.10"
 	replace '${version}', project.version
+    replace '@IE_SERVER_BUILD@', serverBuild.toString()
+    replace '@IE_EVENTHELPER_DEP@', serverBuild ? 'required-after:EventHelper' : 'after:EventHelper'
     runDir = "eclipse"
 }
 
@@ -57,6 +63,7 @@ dependencies {
     compileOnly('k4unl:HydCraft:1.7.10-2.1.253:deobf') { transitive = false }
     compileOnly('cofh:CoFHLib:1.7.10R3.0.3:dev') { transitive = false }
     compileOnly('powercrystals:MineFactoryReloaded:[1.7.10]2.8.2B1-201:dev') { transitive = false }
+    compileOnly files('.ci-eventhelper/build/libs/EventHelper-v1.13.8-dev.jar')
     // API supplied with the author's 1.7.10 fixes; compile-time only.
     compileOnly files('gradle/libs/AquaTweaks-1.7.10-1.0-dev.jar')
     compileOnly fileTree(dir: 'externalLibs', include: '*.jar')
