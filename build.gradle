@@ -56,6 +56,8 @@ dependencies {
     compileOnly('k4unl:HydCraft:1.7.10-2.1.253:deobf') { transitive = false }
     compileOnly('cofh:CoFHLib:1.7.10R3.0.3:dev') { transitive = false }
     compileOnly('powercrystals:MineFactoryReloaded:[1.7.10]2.8.2B1-201:dev') { transitive = false }
+    // API supplied with the author's 1.7.10 fixes; compile-time only.
+    compileOnly files('gradle/libs/AquaTweaks-1.7.10-1.0-dev.jar')
     compileOnly fileTree(dir: 'externalLibs', include: '*.jar')
 }
 
