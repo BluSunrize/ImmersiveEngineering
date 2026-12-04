@@ -2,9 +2,7 @@ name: Build and publish release
 
 on:
   push:
-    branches:
-      - '1.7.10'
-      - master
+    branches: ['1.7.10', master]
   workflow_dispatch:
 
 permissions:
@@ -14,42 +12,66 @@ jobs:
   release:
     if: github.ref == 'refs/heads/1.7.10' || github.ref == 'refs/heads/master'
     runs-on: ubuntu-22.04
+    timeout-minutes: 45
     steps:
       - name: Check out the exact commit
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-
       - name: Set up Java 8
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '8'
-
-      - name: Build the reobfuscated mod
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon setupCIWorkspace build
-
-      - name: Select release JAR
-        id: jar
+      - name: Check out EventHelper sources
+        if: github.ref == 'refs/heads/1.7.10'
+        uses: actions/checkout@v4
+        with:
+          repository: Max-Haswell/EventHelper
+          ref: 9a67b3554ac3a292a6ed2a03365fe8e87df42b19
+          path: .ci-eventhelper
+          persist-credentials: false
+      - name: Build EventHelper development API
+        if: github.ref == 'refs/heads/1.7.10'
+        working-directory: .ci-eventhelper
+        run: ./gradlew --no-daemon setupCIWorkspace devJar
+      - name: Build and verify release JARs
+        env:
+          BRANCH: ${{ github.ref_name }}
         shell: bash
         run: |
-          mapfile -t jars < <(find build/libs -maxdepth 1 -type f -name 'ImmersiveEngineering*.jar' \
-            ! -name '*-deobf.jar' ! -name '*-api.jar' ! -name '*-core.jar' \
-            ! -name '*-sources.jar' ! -name '*-javadoc.jar' | sort)
-          if [ "${#jars[@]}" -ne 1 ]; then
-            printf 'Expected exactly one release JAR, found %s\n' "${#jars[@]}" >&2
-            printf '%s\n' "${jars[@]}" >&2
-            exit 1
+          set -euo pipefail
+          mkdir -p release-jars
+          if [ "$BRANCH" = '1.7.10' ]; then
+            for distribution in client server; do
+              ./gradlew --no-daemon clean setupCIWorkspace build -Pdistribution="$distribution"
+              mapfile -t jars < <(find build/libs -maxdepth 1 -type f -name "ImmersiveEngineering-v*-${distribution}.jar")
+              if [ "${#jars[@]}" -ne 1 ]; then echo "Expected one $distribution JAR" >&2; exit 1; fi
+              JAR_PATH="${jars[0]}" DISTRIBUTION="$distribution" python3 - <<'PYTHON'
+          import os, zipfile
+          kind = os.environ['DISTRIBUTION']
+          with zipfile.ZipFile(os.environ['JAR_PATH']) as jar:
+              mod = jar.read('blusunrize/immersiveengineering/ImmersiveEngineering.class')
+              protection = jar.read('com/gamerforea/immersiveengineering/Protection.class')
+              assert b'@IE_EVENTHELPER_DEP@' not in mod and b'@IE_SERVER_BUILD@' not in protection
+              assert (b'required-after:EventHelper' in mod) == (kind == 'server')
+              assert (b'true' in protection) == (kind == 'server')
+              assert not any(name.startswith('com/gamerforea/eventhelper/') for name in jar.namelist())
+          PYTHON
+              cp "${jars[0]}" release-jars/
+            done
+          else
+            ./gradlew --no-daemon setupCIWorkspace build
+            mapfile -t jars < <(find build/libs -maxdepth 1 -type f -name 'ImmersiveEngineering*.jar' \
+              ! -name '*-deobf.jar' ! -name '*-api.jar' ! -name '*-core.jar' \
+              ! -name '*-sources.jar' ! -name '*-javadoc.jar' | sort)
+            if [ "${#jars[@]}" -ne 1 ]; then echo 'Expected one 1.12.2 JAR' >&2; exit 1; fi
+            cp "${jars[0]}" release-jars/
           fi
-          echo "path=${jars[0]}" >> "$GITHUB_OUTPUT"
-
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          JAR_PATH: ${{ steps.jar.outputs.path }}
           BRANCH: ${{ github.ref_name }}
           COMMIT: ${{ github.sha }}
           RUN_ID: ${{ github.run_id }}
@@ -58,7 +80,7 @@ jobs:
         run: |
           if [ "$BRANCH" = master ]; then mc_version=1.12.2; else mc_version=1.7.10; fi
           tag="mc${mc_version}-build-${RUN_ID}-${RUN_ATTEMPT}"
-          gh release create "$tag" "$JAR_PATH" --target "$COMMIT" \
+          gh release create "$tag" release-jars/*.jar --target "$COMMIT" \
             --title "Minecraft ${mc_version} — build ${RUN_ID}.${RUN_ATTEMPT}" \
-            --notes "Automatic build of commit ${COMMIT} from branch ${BRANCH}." \
+            --notes "Automatic build of commit ${COMMIT} from branch ${BRANCH}. The 1.7.10 server build requires EventHelper; the client build does not." \
             --latest=false

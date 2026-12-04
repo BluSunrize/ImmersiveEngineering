@@ -19,6 +19,7 @@ public final class EventConfig
 		try
 		{
 			final Configuration cfg = new Configuration(new File(Loader.instance().getConfigDir(), "ImmersiveEnginnering.cfg"));
+			cfg.load();
 			String c = Configuration.CATEGORY_GENERAL;
 
 			logDimensionConnectionsRemoving = cfg.getBoolean("logDimensionConnectionsRemoving", c, logDimensionConnectionsRemoving, "Логирование удаления проводов при отсутствии их игрового мира");

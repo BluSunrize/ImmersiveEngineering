@@ -1,18 +1,25 @@
 # Automatic release builds
 
-The workflow in `workflows/release.yml` builds a reobfuscated mod JAR on pushes
-and publishes it as a GitHub Release. `1.7.10` builds Minecraft 1.7.10; `master`
-builds Minecraft 1.12.2. Each run uses a unique tag containing the Minecraft
-version, run ID and attempt. Releases are not marked as the repository's
-"latest" release. A failed build does not publish a release.
+The `release.yml` workflow publishes reobfuscated mod JARs for pushes to
+`1.7.10` and `master`. For 1.7.10 it builds two variants from the same sources:
+`ImmersiveEngineering-v0.7.8-client.jar` (EventHelper not required) and
+`ImmersiveEngineering-v0.7.8-server.jar` (EventHelper required). Use one variant,
+not both. Both include the common fixes; server-side protection hooks are active
+only in the server build. Server users must install EventHelper separately.
 
-GitHub only runs a push workflow when the workflow file is present in the branch
-being pushed. Merge this change into `1.7.10` and copy the same workflow into
-`master` (for example, via a separate pull request) to enable both branches.
+The build uses Java 8 and compiles against a pinned checkout of the EventHelper
+1.13.8 source tree, producing its development JAR locally. Other optional mod
+APIs are compile-only dependencies; they are not bundled into the release JAR.
+The workflow verifies the variant metadata and only publishes if both builds
+succeed. Each release uses a unique tag containing the Minecraft version, run
+ID and attempt, and is not marked as the repository's "latest" release.
+
+Push workflows must exist in the branch being pushed. Merge this change into
+`1.7.10` and separately copy the workflow into `master` to enable both branches.
 Enable GitHub Actions and allow workflows to write repository contents. The
-workflow can also be started manually on either supported branch.
+workflow can also be started manually on either supported branch. The `master`
+build retains its original single-JAR 1.12.2 setup.
 
-These versions use legacy ForgeGradle and external Maven repositories. Builds
-need those repositories and the Gradle wrapper distribution to remain
-available. The JARs are unsigned unless the build is separately configured for
-signing. Check the Actions log if dependency resolution or the build fails.
+Compilation alone does not test actual game behaviour or compatibility with
+other mods. These legacy versions depend on external Maven repositories and
+Gradle distributions remaining available. Check the Actions log if they fail.
