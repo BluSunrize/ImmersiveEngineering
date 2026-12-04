@@ -149,7 +149,7 @@ public class GregTechHelper extends IECompatModule
 		{
 
 			IBasicEnergyContainer container = (IBasicEnergyContainer)energyContainer;
-			if(!container.inputEnergyFrom(side) || container.getStoredEU() >= container.getEUCapacity())
+			if(!container.inputEnergyFrom(net.minecraftforge.common.util.ForgeDirection.getOrientation(side)) || container.getStoredEU() >= container.getEUCapacity())
 				return 0L;
 
 			if(volt>container.getInputVoltage() && container instanceof IGregTechTileEntity)
