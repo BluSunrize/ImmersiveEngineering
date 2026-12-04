@@ -8,6 +8,8 @@ import cpw.mods.fml.common.Loader;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraftforge.common.config.Configuration;
+import java.io.File;
 
 /** Isolates the optional EventHelper integration from code used by both distributions. */
 public final class Protection {
@@ -15,6 +17,13 @@ public final class Protection {
 
     private static boolean enabled() {
         return SERVER_BUILD && Loader.isModLoaded("EventHelper");
+    }
+
+    public static Configuration getConfig(String name) {
+        if (enabled()) return EventHelperBridge.getConfig(name);
+        Configuration config = new Configuration(new File(Loader.instance().getConfigDir(), name + ".cfg"));
+        config.load();
+        return config;
     }
 
     public static boolean cantBreak(EntityPlayer player, int x, int y, int z) {
@@ -49,6 +58,7 @@ public final class Protection {
 
     /** This class must only be loaded when EventHelper is present. */
     private static final class EventHelperBridge {
+        static Configuration getConfig(String name) { return com.gamerforea.eventhelper.config.ConfigUtils.getConfig(name); }
         static boolean cantBreak(EntityPlayer player, int x, int y, int z) { return EventUtils.cantBreak(player, x, y, z); }
         static boolean cantDamage(Entity player, Entity target) { return EventUtils.cantDamage(player, target); }
         static Backend owner(GameProfile profile, Entity entity) {

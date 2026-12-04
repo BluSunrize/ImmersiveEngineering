@@ -1,7 +1,5 @@
 package com.gamerforea.immersiveengineering;
 
-import cpw.mods.fml.common.Loader;
-import java.io.File;
 import net.minecraftforge.common.config.Configuration;
 
 public final class EventConfig
@@ -18,8 +16,7 @@ public final class EventConfig
 	{
 		try
 		{
-			final Configuration cfg = new Configuration(new File(Loader.instance().getConfigDir(), "ImmersiveEnginnering.cfg"));
-			cfg.load();
+			final Configuration cfg = Protection.getConfig("ImmersiveEnginnering");
 			String c = Configuration.CATEGORY_GENERAL;
 
 			logDimensionConnectionsRemoving = cfg.getBoolean("logDimensionConnectionsRemoving", c, logDimensionConnectionsRemoving, "Логирование удаления проводов при отсутствии их игрового мира");

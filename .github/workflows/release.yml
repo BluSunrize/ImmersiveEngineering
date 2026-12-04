@@ -2,7 +2,7 @@ name: Build and publish release
 
 on:
   push:
-    branches: ['1.7.10', master]
+    branches: ['arena/7b85b4be-immersive-engineering', master]
   workflow_dispatch:
 
 permissions:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/1.7.10' || github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/arena/7b85b4be-immersive-engineering' || github.ref == 'refs/heads/master'
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     steps:
@@ -25,7 +25,7 @@ jobs:
           distribution: temurin
           java-version: '8'
       - name: Check out EventHelper sources
-        if: github.ref == 'refs/heads/1.7.10'
+        if: github.ref == 'refs/heads/arena/7b85b4be-immersive-engineering'
         uses: actions/checkout@v4
         with:
           repository: Max-Haswell/EventHelper
@@ -33,7 +33,7 @@ jobs:
           path: .ci-eventhelper
           persist-credentials: false
       - name: Build EventHelper development API
-        if: github.ref == 'refs/heads/1.7.10'
+        if: github.ref == 'refs/heads/arena/7b85b4be-immersive-engineering'
         working-directory: .ci-eventhelper
         run: ./gradlew --no-daemon setupCIWorkspace devJar
       - name: Build and verify release JARs
@@ -43,7 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release-jars
-          if [ "$BRANCH" = '1.7.10' ]; then
+          if [ "$BRANCH" = 'arena/7b85b4be-immersive-engineering' ]; then
             for distribution in client server; do
               ./gradlew --no-daemon clean setupCIWorkspace build -Pdistribution="$distribution"
               mapfile -t jars < <(find build/libs -maxdepth 1 -type f -name "ImmersiveEngineering-v*-${distribution}.jar")

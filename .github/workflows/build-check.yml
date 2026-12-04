@@ -47,10 +47,16 @@ jobs:
           python3 - <<'PYTHON'
           import os, zipfile
           kind = os.environ['DISTRIBUTION']
-          path = 'build/libs/ImmersiveEngineering-v0.7.8-' + kind + '.jar'
+          paths = list(__import__('pathlib').Path('build/libs').glob('ImmersiveEngineering-v*-' + kind + '.jar'))
+          assert len(paths) == 1
+          path = paths[0]
           with zipfile.ZipFile(path) as jar:
               mod = jar.read('blusunrize/immersiveengineering/ImmersiveEngineering.class')
               protection = jar.read('com/gamerforea/immersiveengineering/Protection.class')
+              config = jar.read('com/gamerforea/immersiveengineering/EventConfig.class')
+              bridge = jar.read('com/gamerforea/immersiveengineering/Protection$EventHelperBridge.class')
+              assert b'com/gamerforea/eventhelper/config/ConfigUtils' in bridge
+              assert b'ImmersiveEnginnering' in config and b'Protection' in config
               assert b'@IE_EVENTHELPER_DEP@' not in mod
               assert b'@IE_SERVER_BUILD@' not in protection
               assert (b'required-after:EventHelper' in mod) == (kind == 'server')
@@ -61,6 +67,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: immersive-engineering-1.7.10-${{ matrix.distribution }}-test
-          path: build/libs/ImmersiveEngineering-v0.7.8-${{ matrix.distribution }}.jar
+          path: build/libs/ImmersiveEngineering-v*-${{ matrix.distribution }}.jar
           if-no-files-found: error
           retention-days: 14

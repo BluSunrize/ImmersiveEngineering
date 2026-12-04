@@ -17,7 +17,7 @@ buildscript {
 
 apply plugin: 'forge'
 
-version = "0.7.8"
+version = "0.7.9"
 def serverBuild = project.findProperty('distribution') == 'server'
 if (project.hasProperty('distribution') && !(project.property('distribution') in ['client', 'server']))
     throw new GradleException('distribution must be client or server')
