@@ -124,6 +124,7 @@ public class IEItemTags extends ItemTagsProvider
 		tag(IETags.saltpeterDust).add(Ingredients.DUST_SALTPETER.get());
 		tag(IETags.sulfurDust).add(Ingredients.DUST_SULFUR.get());
 		tag(IETags.sawdust).add(Ingredients.DUST_WOOD.get());
+		tag(Tags.Items.DUSTS).addTags(IETags.saltpeterDust, IETags.sulfurDust, IETags.sawdust, IETags.coalCokeDust, IETags.hopGraphiteDust);
 		tag(IETags.metalRods)
 				.addTag(IETags.aluminumRod)
 				.addTag(IETags.ironRod)

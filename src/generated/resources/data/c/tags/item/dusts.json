@@ -10,6 +10,11 @@
     "#c:dusts/electrum",
     "#c:dusts/steel",
     "#c:dusts/iron",
-    "#c:dusts/gold"
+    "#c:dusts/gold",
+    "#c:dusts/saltpeter",
+    "#c:dusts/sulfur",
+    "#c:dusts/wood",
+    "#c:dusts/coal_coke",
+    "#c:dusts/hop_graphite"
   ]
 }

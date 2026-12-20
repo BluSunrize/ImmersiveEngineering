@@ -1,10 +1,10 @@
-// 1.21.1	2025-12-21T19:53:41.507020143	Tags for minecraft:item mod id immersiveengineering
+// 1.21.1	2026-12-20T14:27:22.830226481	Tags for minecraft:item mod id immersiveengineering
 d0562e49ea1662a8e02805b805f76658ebd3ea7c data/c/tags/item/armors.json
 340d15cfa813e398124d9f0ebf23890960e29a24 data/c/tags/item/buckets.json
 f470b0889459fb2d48176e69995c70ce18aa66ea data/c/tags/item/charcoal.json
 0b4e9eb2e57b7d0790ad2a0344733be5de39a297 data/c/tags/item/clay.json
 721903046c1e90c28d2fede7814f04994baaf913 data/c/tags/item/coal_coke.json
-f1814d485168b9af236601b9fbd74c4c25bca4e2 data/c/tags/item/dusts.json
+2bc9de303f87f97429ae0d2d2749b133330da212 data/c/tags/item/dusts.json
 08194ba58462cc4f4ce1a1a73cb80b97f285a007 data/c/tags/item/dusts/aluminum.json
 f9ff65cfba68430bcb6d034801cb908e378a613f data/c/tags/item/dusts/coal_coke.json
 98228dfcd7fae0b2050d3588885f050005da7f3e data/c/tags/item/dusts/constantan.json
