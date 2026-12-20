@@ -329,7 +329,7 @@ public class IEServerConfig
 					.defineInRange("timeModifier", 1, 1e-3, 1e3);
 			if(popCategory)
 				builder.pop();
-			return new RecipeMultiplier(energy::get, time::get);
+			return new RecipeMultiplier(time::get, energy::get);
 		}
 
 		public static class CapacitorConfig
