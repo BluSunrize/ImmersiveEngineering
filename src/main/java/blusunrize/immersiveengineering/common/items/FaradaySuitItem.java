@@ -52,7 +52,7 @@ public class FaradaySuitItem extends ArmorItem implements IElectricEquipment
 		{
 			dmg.dmg *= 1.2;
 			if(!(owner instanceof Player)||!((Player)owner).getAbilities().instabuild)
-				equipped.hurtAndBreak(2, (dmg.getEntity() instanceof ServerPlayer)?(ServerPlayer)dmg.getEntity(): null, eqSlot);
+				equipped.hurtAndBreak(2, owner, eqSlot);
 		}
 	}
 
