@@ -294,7 +294,7 @@ public class PowerpackItem extends UpgradeableToolItem
 
 	private static void handleMagnetTick(ItemStack itemStack, Level world, Player player)
 	{
-		if(world.isClientSide())
+		if(world.isClientSide() || player.isSpectator())
 			return;
 
 		final int radius = 6;
