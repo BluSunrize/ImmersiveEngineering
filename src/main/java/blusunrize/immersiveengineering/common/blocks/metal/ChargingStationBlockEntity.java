@@ -250,7 +250,7 @@ public class ChargingStationBlockEntity extends IEBaseBlockEntity implements IEC
 	@Override
 	public ItemInteractionResult interact(Direction side, Player player, InteractionHand hand, ItemStack heldItem, float hitX, float hitY, float hitZ)
 	{
-		if(isStackValid(0, heldItem))
+		if(isStackValid(0, heldItem) && heldItem.getCount() == 1)
 		{
 			ItemStack stored = !inventory.get(0).isEmpty()?inventory.get(0).copy(): ItemStack.EMPTY;
 			inventory.set(0, heldItem.copy());
