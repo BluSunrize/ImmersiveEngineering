@@ -29,6 +29,7 @@
     "accessors.TemplatePoolAccess",
     "accessors.TNTEntityAccess",
     "accessors.TrimModelDataAccess",
+    "coremods.FakePlayerMixin",
     "coremods.AbstractBlockStateMixin",
     "coremods.BreezeDeflectionMixin",
     "coremods.ServerWorldMixin",
