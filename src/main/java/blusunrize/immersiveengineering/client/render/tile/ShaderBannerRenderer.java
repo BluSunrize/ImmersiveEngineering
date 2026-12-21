@@ -118,10 +118,14 @@ public class ShaderBannerRenderer extends IEBlockEntityRenderer<ShaderBannerBloc
 
 		if(sCase!=null)
 		{
-			ShaderLayer[] layers = sCase.getLayers();
-			ResourceLocation textureLocation = shader.withPath("bannershader/"+shader.getPath());
-			ClientUtils.mc().getTextureManager().register(textureLocation, new IEShaderLayerCompositeTexture(BASE_TEXTURE, layers));
-			CACHE.put(shader, textureLocation);
+			ResourceLocation textureLocation;
+			if ((textureLocation = CACHE.get(shader)) == null)
+			{
+				ShaderLayer[] layers = sCase.getLayers();
+				textureLocation = shader.withPath("bannershader/"+shader.getPath());
+				ClientUtils.mc().getTextureManager().register(textureLocation, new IEShaderLayerCompositeTexture(BASE_TEXTURE, layers));
+				CACHE.put(shader, textureLocation);
+			}
 			return textureLocation;
 		}
 		return null;
