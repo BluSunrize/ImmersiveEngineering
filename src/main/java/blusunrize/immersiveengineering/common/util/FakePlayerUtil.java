@@ -25,8 +25,8 @@ import java.util.UUID;
 @EventBusSubscriber
 public class FakePlayerUtil
 {
-	private static GameProfile IE_PROFILE = new GameProfile(UUID.fromString("99562b85-bd1a-4ded-bb1a-c307bf0c0133"), "[ImmersiveEngineering]");
-	private static Map<LevelAccessor, FakePlayer> fakePlayerInstances = new HashMap<>();
+	public static final GameProfile IE_PROFILE = new GameProfile(UUID.fromString("99562b85-bd1a-4ded-bb1a-c307bf0c0133"), "[ImmersiveEngineering]");
+	private static final Map<LevelAccessor, FakePlayer> fakePlayerInstances = new HashMap<>();
 
 	public static FakePlayer getFakePlayer(Level world)
 	{
