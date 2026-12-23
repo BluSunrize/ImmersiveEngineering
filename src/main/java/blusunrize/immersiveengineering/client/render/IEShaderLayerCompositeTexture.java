@@ -138,6 +138,7 @@ public class IEShaderLayerCompositeTexture extends AbstractTexture
 			}
 			TextureUtil.prepareImage(this.getId(), 0, finalTexture.getWidth(), finalTexture.getHeight());
 			finalTexture.upload(0, 0, 0, 0, 0, finalTexture.getWidth(), finalTexture.getHeight(), false, false, false, false);
+			finalTexture.close();
 
 		} catch(IOException ioexception)
 		{
