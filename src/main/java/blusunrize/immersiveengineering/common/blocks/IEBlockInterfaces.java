@@ -224,7 +224,7 @@ public class IEBlockInterfaces
 
 	public interface IPlayerInteraction
 	{
-		ItemInteractionResult interact(Direction side, Player player, InteractionHand hand, ItemStack heldItem, float hitX, float hitY, float hitZ);
+		ItemInteractionResult interact(Direction side, Player player, InteractionHand hand, ItemStack heldItem, double hitX, double hitY, double hitZ);
 	}
 
 	public interface IHammerInteraction

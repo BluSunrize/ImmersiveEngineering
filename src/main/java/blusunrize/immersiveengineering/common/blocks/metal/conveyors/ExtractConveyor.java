@@ -171,7 +171,7 @@ public class ExtractConveyor extends ConveyorBase
 	}
 
 	@Override
-	public boolean playerInteraction(Player player, InteractionHand hand, ItemStack heldItem, float hitX, float hitY, float hitZ, Direction side)
+	public boolean playerInteraction(Player player, InteractionHand hand, ItemStack heldItem, double hitX, double hitY, double hitZ, Direction side)
 	{
 		if(super.playerInteraction(player, hand, heldItem, hitX, hitY, hitZ, side))
 			return true;

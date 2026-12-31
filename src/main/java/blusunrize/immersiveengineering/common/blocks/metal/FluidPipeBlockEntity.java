@@ -127,7 +127,7 @@ public class FluidPipeBlockEntity extends IEBaseBlockEntity implements IFluidPip
 		while(!openList.isEmpty()&&closedList.size() < 1024)
 		{
 			BlockPos next = openList.get(0);
-			BlockEntity pipeTile = SafeChunkUtils.getSafeBE(world, next); 
+			BlockEntity pipeTile = SafeChunkUtils.getSafeBE(world, next);
 			if(!closedList.contains(next)&&(pipeTile instanceof FluidPipeBlockEntity pipe))
 			{
 				closedList.add(next);
@@ -693,7 +693,7 @@ public class FluidPipeBlockEntity extends IEBaseBlockEntity implements IFluidPip
 	}
 
 	@Override
-	public ItemInteractionResult interact(Direction side, Player player, InteractionHand hand, ItemStack heldItem, float hitX, float hitY, float hitZ)
+	public ItemInteractionResult interact(Direction side, Player player, InteractionHand hand, ItemStack heldItem, double hitX, double hitY, double hitZ)
 	{
 		if(heldItem.isEmpty()&&player.isShiftKeyDown()&&hasCover())
 		{

@@ -122,7 +122,7 @@ public abstract class ConveyorBase implements IConveyorBelt
 	}
 
 	@Override
-	public boolean playerInteraction(Player player, InteractionHand hand, ItemStack heldItem, float hitX, float hitY, float hitZ, Direction side)
+	public boolean playerInteraction(Player player, InteractionHand hand, ItemStack heldItem, double hitX, double hitY, double hitZ, Direction side)
 	{
 		return handleCoverInteraction(player, hand, heldItem);
 	}

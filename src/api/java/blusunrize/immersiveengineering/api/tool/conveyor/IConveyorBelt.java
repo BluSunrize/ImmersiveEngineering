@@ -105,7 +105,7 @@ public interface IConveyorBelt
 	 *
 	 * @return true if anything happened, cancelling item use
 	 */
-	default boolean playerInteraction(Player player, InteractionHand hand, ItemStack heldItem, float hitX, float hitY, float hitZ, Direction side)
+	default boolean playerInteraction(Player player, InteractionHand hand, ItemStack heldItem, double hitX, double hitY, double hitZ, Direction side)
 	{
 		return false;
 	}
