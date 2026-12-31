@@ -37,7 +37,7 @@ public class SheetmetalTankRenderer extends IEMultiblockRenderer<State>
 		matrixStack.scale(baseScale, -baseScale, baseScale);
 
 		float xx = -.5f;
-		float zz = 1.5f-.004f;
+		float zz = 1.5f;
 		xx /= baseScale;
 		zz /= baseScale;
 		for(int i = 0; i < 4; i++)
@@ -46,19 +46,21 @@ public class SheetmetalTankRenderer extends IEMultiblockRenderer<State>
 			matrixStack.translate(xx, 0, zz);
 
 			Matrix4f mat = matrixStack.last().pose();
-			final VertexConsumer builder = bufferIn.getBuffer(IERenderTypes.TRANSLUCENT_POSITION_COLOR);
-			builder.addVertex(mat, -4, -4, 0).setColor(0x22, 0x22, 0x22, 0xff);
-			builder.addVertex(mat, -4, 20, 0).setColor(0x22, 0x22, 0x22, 0xff);
-			builder.addVertex(mat, 20, 20, 0).setColor(0x22, 0x22, 0x22, 0xff);
-			builder.addVertex(mat, 20, -4, 0).setColor(0x22, 0x22, 0x22, 0xff);
 
+			float h = 0;
 			if(!fs.isEmpty())
 			{
-				float h = fs.getAmount()/(float)state.tank.getCapacity();
-				matrixStack.translate(0, 0, .004f);
+				h = fs.getAmount()/(float)state.tank.getCapacity();
 				GuiHelper.drawRepeatedFluidSprite(bufferIn.getBuffer(RenderType.solid()), matrixStack, fs,
-						0, 0+(1-h)*16, 16, h*16);
+						6, 0+(1-h)*16, 4, h*16);
 			}
+
+			final VertexConsumer builder = bufferIn.getBuffer(IERenderTypes.TRANSLUCENT_POSITION_COLOR);
+			builder.addVertex(mat, 6, 0, 0).setColor(0x22, 0x22, 0x22, 0xff);
+			builder.addVertex(mat, 6, 16-16*h, 0).setColor(0x22, 0x22, 0x22, 0xff);
+			builder.addVertex(mat, 10, 16-16*h, 0).setColor(0x22, 0x22, 0x22, 0xff);
+			builder.addVertex(mat, 10, 0, 0).setColor(0x22, 0x22, 0x22, 0xff);
+
 			matrixStack.popPose();
 			matrixStack.mulPose(new Quaternionf().rotateY(Mth.HALF_PI));
 		}
