@@ -139,7 +139,7 @@ public class BlueprintShelfBlockEntity extends IEBaseBlockEntity implements IIEI
 			case EAST -> 1-hitZ;
 		};
 		double targetV = side==Direction.UP?hitZ: hitY;
-		return (int)Math.floor(targetU*3)+(targetV < 0.33?6: targetV < 0.66?3: 0);
+		return Math.min((int)Math.floor(targetU*3)+(targetV < 0.33?6: targetV < 0.66?3: 0), NUM_SLOTS - 1);
 	}
 
 	@Override
