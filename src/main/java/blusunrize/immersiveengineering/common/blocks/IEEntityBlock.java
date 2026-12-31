@@ -245,9 +245,9 @@ public class IEEntityBlock<T extends BlockEntity> extends IEBaseBlock implements
 		if(superResult.consumesAction())
 			return superResult;
 		final Direction side = hit.getDirection();
-		final float hitX = (float)hit.getLocation().x-pos.getX();
-		final float hitY = (float)hit.getLocation().y-pos.getY();
-		final float hitZ = (float)hit.getLocation().z-pos.getZ();
+		final double hitX = hit.getLocation().x-pos.getX();
+		final double hitY = hit.getLocation().y-pos.getY();
+		final double hitZ = hit.getLocation().z-pos.getZ();
 		ItemStack heldItem = player.getItemInHand(hand);
 		BlockEntity tile = world.getBlockEntity(pos);
 		if(tile instanceof IDirectionalBE&&Utils.isHammer(heldItem)&&((IDirectionalBE)tile).canHammerRotate(

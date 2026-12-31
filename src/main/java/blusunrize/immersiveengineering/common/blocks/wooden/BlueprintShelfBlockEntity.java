@@ -129,21 +129,21 @@ public class BlueprintShelfBlockEntity extends IEBaseBlockEntity implements IIEI
 		markContainingBlockForUpdate(null);
 	}
 
-	private static int getTargetedSlot(Direction side, float hitX, float hitY, float hitZ)
+	private static int getTargetedSlot(Direction side, double hitX, double hitY, double hitZ)
 	{
-		float targetU = switch(side)
+		double targetU = switch(side)
 		{
 			case SOUTH -> hitX;
 			case DOWN, UP, NORTH -> 1-hitX;
 			case WEST -> hitZ;
 			case EAST -> 1-hitZ;
 		};
-		float targetV = side==Direction.UP?hitZ: hitY;
-		return (int)Math.floor(targetU*3)+(targetV < 0.33?6: targetV < 0.66?3: 0);
+		double targetV = side==Direction.UP?hitZ: hitY;
+		return Math.min((int)Math.floor(targetU*3)+(targetV < 0.33?6: targetV < 0.66?3: 0), NUM_SLOTS - 1);
 	}
 
 	@Override
-	public ItemInteractionResult interact(Direction side, Player player, InteractionHand hand, ItemStack heldItem, float hitX, float hitY, float hitZ)
+	public ItemInteractionResult interact(Direction side, Player player, InteractionHand hand, ItemStack heldItem, double hitX, double hitY, double hitZ)
 	{
 		int targetedSlot = getTargetedSlot(side, hitX, hitY, hitZ);
 		ItemStack stackInSlot = this.inventory.get(targetedSlot);
@@ -174,9 +174,9 @@ public class BlueprintShelfBlockEntity extends IEBaseBlockEntity implements IIEI
 	{
 		if(mop instanceof BlockHitResult bhr)
 		{
-			final float hitX = (float)bhr.getLocation().x-bhr.getBlockPos().getX();
-			final float hitY = (float)bhr.getLocation().y-bhr.getBlockPos().getY();
-			final float hitZ = (float)bhr.getLocation().z-bhr.getBlockPos().getZ();
+			final double hitX = bhr.getLocation().x-bhr.getBlockPos().getX();
+			final double hitY = bhr.getLocation().y-bhr.getBlockPos().getY();
+			final double hitZ = bhr.getLocation().z-bhr.getBlockPos().getZ();
 			int targetedSlot = getTargetedSlot(bhr.getDirection(), hitX, hitY, hitZ);
 			ItemStack stackInSlot = this.inventory.get(targetedSlot);
 			String key = IEApiDataComponents.getBlueprintType(stackInSlot);
